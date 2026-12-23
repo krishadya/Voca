@@ -151,10 +151,10 @@ Relevant audio, text, and context are still sent to the configured provider APIs
 
 ## Installation
 
-The latest release, **Voca v0.1.4**, is available for both Apple Silicon and Intel Macs:
+The latest release, **Voca v0.1.5**, is available for Apple Silicon and Intel Macs running macOS 13 or later:
 
-- Apple Silicon Macs: `Voca-0.1.4-arm64.dmg`
-- Intel Macs: `Voca-0.1.4-x64.dmg`
+- Apple Silicon Macs: `Voca-0.1.5-arm64.dmg`
+- Intel Macs: `Voca-0.1.5-x64.dmg`
 
 1. Download the latest DMG from [GitHub Releases](https://github.com/krishadya/Voca/releases/latest).
 2. Open it and drag **Voca** into **Applications**.
@@ -188,6 +188,9 @@ Voca is signed with its own certificate but is not notarized by Apple, so macOS 
 2. When macOS says it could not verify Voca, choose **Done**.
 3. Open **System Settings → Privacy & Security**, scroll down, and choose **Open Anyway**.
 4. Confirm with your password. This is only needed the first time you open a downloaded version.
+
+After an update, macOS may ask to use **voca Safe Storage**, which protects your saved API keys. Enter
+your Mac password and choose **Always Allow**; Voca finishes opening once you answer.
 
 If Accessibility is already on for Voca but Voca still says it is not enabled, select Voca in that
 list, remove it with **−**, and add it again from Applications. Updating from v0.1.4 or earlier may
