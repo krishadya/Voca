@@ -182,13 +182,16 @@ default once to switch. Explicit custom shortcuts, including F8, stay saved acro
 
 ### Gatekeeper
 
-The current build is unsigned and not notarized.
+Voca is signed with its own certificate but is not notarized by Apple, so macOS blocks the first launch:
 
-On first launch, macOS may block Voca. Control-click **Voca.app**, choose **Open**, and confirm.
+1. Drag **Voca** into **Applications** and open it from there.
+2. When macOS says it could not verify Voca, choose **Done**.
+3. Open **System Settings → Privacy & Security**, scroll down, and choose **Open Anyway**.
+4. Confirm with your password. This is only needed the first time you open a downloaded version.
 
-If it is still blocked, go to:
-
-**System Settings → Privacy & Security → Open Anyway**
+If Accessibility is already on for Voca but Voca still says it is not enabled, select Voca in that
+list, remove it with **−**, and add it again from Applications. Updating from v0.1.4 or earlier may
+require this once. macOS 27.3 and later call this setting **System & App Protection Override**.
 
 ## Development
 
@@ -225,7 +228,7 @@ macOS Fn events using the F8 alternative.
 ## Known limitations
 
 - macOS only
-- The app and DMG are unsigned and not notarized
+- The app is signed with a self-signed certificate and is not notarized; the first launch needs **Open Anyway**
 - Groq and Gemini require internet access and user-provided API keys
 - Fn + Control requires a keyboard that exposes macOS Fn events; Fn alone and arbitrary chords such as `Space + P` are unsupported
 

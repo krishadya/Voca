@@ -73,6 +73,7 @@
               </a>
             </div>
             <p class="release-meta">macOS <span>·</span> Apple Silicon + Intel <span>·</span> v0.1.4</p>
+            <p class="install-link"><a href="#install">Opening Voca for the first time? See the 3 steps</a></p>
           </div>
 
           <figure class="hero-media media-frame">
@@ -303,13 +304,54 @@
             <a class="button button-secondary" href="https://github.com/krishadya/Voca">View source</a>
           </div>
           <p class="requirements">Requires macOS on Apple Silicon or Intel. Groq and Gemini API keys required.</p>
-          <details class="install-note">
-            <summary>First-launch note</summary>
-            <p>
-              Voca is currently unsigned and not notarized. On first launch, macOS may require you to
-              Control-click Voca → Open, or allow it from System Settings → Privacy &amp; Security.
-            </p>
-          </details>
+          <p class="install-link"><a href="#install">Opening Voca for the first time? See the 3 steps</a></p>
+        </div>
+      </section>
+
+      <section class="section install" id="install" aria-labelledby="install-title">
+        <div class="shell">
+          <div class="section-heading centered install-heading">
+            <p class="section-kicker">First launch</p>
+            <h2 id="install-title">Open Voca in three steps</h2>
+            <p>macOS asks you to approve Voca once after you download it. It takes about a minute.</p>
+          </div>
+          <ol class="install-steps">
+            <li>
+              <span class="install-number" aria-hidden="true">1</span>
+              <h3>Install and open</h3>
+              <p>Drag Voca into Applications and open it. When macOS says it couldn't verify Voca, click <strong>Done</strong>.</p>
+            </li>
+            <li class="install-key-step">
+              <span class="install-number" aria-hidden="true">2</span>
+              <h3>Click Open Anyway</h3>
+              <p>Go to <strong>System Settings → Privacy &amp; Security</strong>, scroll down to Security, and click <strong>Open Anyway</strong>.</p>
+            </li>
+            <li>
+              <span class="install-number" aria-hidden="true">3</span>
+              <h3>Confirm and set up</h3>
+              <p>Confirm with your Mac password. Voca opens and guides you through API keys, microphone, and Accessibility.</p>
+            </li>
+          </ol>
+
+          <div class="faq" role="group" aria-labelledby="faq-title">
+            <h3 id="faq-title">Common questions</h3>
+            <details>
+              <summary>Why does macOS show a warning?</summary>
+              <p>Voca is a free, open-source app that isn't notarized through Apple's paid developer program, so macOS can't check it automatically. You can <a href="https://github.com/krishadya/Voca">read the source code</a> before you open it.</p>
+            </details>
+            <details>
+              <summary>I don't see the Open Anyway button</summary>
+              <p>Try to open Voca first, then go back to Privacy &amp; Security. The button only stays there for about an hour after you try.</p>
+            </details>
+            <details>
+              <summary>Which download do I need?</summary>
+              <p>Choose Apple menu → About This Mac. If it shows an Apple chip such as M1, download the file ending in <strong>arm64.dmg</strong>. If it shows Intel, download the one ending in <strong>x64.dmg</strong>.</p>
+            </details>
+            <details>
+              <summary>Accessibility is on, but Voca says it isn't</summary>
+              <p>In System Settings → Privacy &amp; Security → Accessibility, select Voca, click <strong>−</strong>, then add it again from Applications. You may need to do this once when updating from v0.1.4 or earlier. On macOS 27.3 and later, look for System &amp; App Protection Override instead.</p>
+            </details>
+          </div>
         </div>
       </section>
     </main>

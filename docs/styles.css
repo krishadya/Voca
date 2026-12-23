@@ -765,24 +765,125 @@ h3 {
   justify-content: center;
 }
 
-.install-note {
-  max-width: 690px;
-  margin: 28px auto 0;
-  border-top: 1px solid var(--border);
-  color: #85817b;
-  font-size: 12px;
+.install-link {
+  margin: 12px 0 0;
+  font-size: 13px;
 }
 
-.install-note summary {
-  width: max-content;
-  margin: 14px auto 0;
-  color: #aaa69f;
-  cursor: pointer;
+.install-link a,
+.faq p a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: rgba(232, 188, 104, 0.35);
+  text-underline-offset: 3px;
+}
+
+.install-link a:hover,
+.faq p a:hover {
+  color: var(--accent-hover);
+}
+
+.install {
+  padding-top: 0;
+}
+
+.install-heading {
+  margin-inline: auto;
+}
+
+.install-heading h2 {
+  margin-bottom: 14px;
+}
+
+.install-heading > p:last-child {
+  margin-bottom: 0;
+  color: var(--secondary);
+}
+
+.install-steps {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  list-style: none;
+}
+
+.install-steps li {
+  padding: 26px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-medium);
+  background: var(--card);
+}
+
+.install-steps .install-key-step {
+  border-color: rgba(232, 188, 104, 0.27);
+  background: #1b1916;
+}
+
+.install-number {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  margin-bottom: 22px;
+  place-items: center;
+  border-radius: 9px;
+  color: var(--accent);
+  background: var(--accent-subtle);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.install-steps h3 {
+  margin-bottom: 10px;
+}
+
+.install-steps p {
+  margin-bottom: 0;
+  color: var(--secondary);
+  font-size: 14px;
+}
+
+.install-steps strong,
+.faq p strong {
+  color: var(--text);
   font-weight: 620;
 }
 
-.install-note p {
-  margin: 10px 0 0;
+.faq {
+  max-width: 760px;
+  margin: 64px auto 0;
+}
+
+.faq h3 {
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.faq details {
+  border-top: 1px solid var(--border);
+}
+
+.faq details:last-child {
+  border-bottom: 1px solid var(--border);
+}
+
+.faq summary {
+  padding: 16px 2px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.faq summary:hover {
+  color: var(--accent-hover);
+}
+
+.faq details p {
+  margin: 0;
+  padding: 0 2px 18px 18px;
+  color: var(--secondary);
+  font-size: 14px;
 }
 
 .footer {
@@ -964,7 +1065,8 @@ summary:focus-visible {
 
   .split-showcase,
   .mode-grid,
-  .feature-grid {
+  .feature-grid,
+  .install-steps {
     grid-template-columns: 1fr;
   }
 
