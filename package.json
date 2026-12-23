@@ -25,11 +25,16 @@
     "prebuild": "node scripts/build-native.mjs",
     "build": "npm run typecheck && electron-vite build",
     "preview": "electron-vite preview",
-    "package:mac": "npm run build && electron-builder --mac"
+    "package:mac": "npm run build && electron-builder --mac --arm64 --x64 --publish never",
+    "validate:mac": "node scripts/validate-mac.mjs",
+    "package:mac:test": "npm run build && electron-builder --mac dir --publish never --config scripts/test-build/builder.config.cjs"
   },
   "build": {
     "appId": "com.voca.desktop",
     "productName": "Voca",
+    "forceCodeSigning": true,
+    "afterSign": "scripts/validate-mac.mjs",
+    "afterAllArtifactBuild": "scripts/validate-mac-artifacts.mjs",
     "directories": {
       "output": "release"
     },
@@ -47,6 +52,12 @@
       }
     ],
     "mac": {
+      "identity": "Voca Release Signing",
+      "notarize": false,
+      "strictVerify": true,
+      "binaries": [
+        "Contents/Resources/voca-fn-control"
+      ],
       "icon": "build/voca.icns",
       "category": "public.app-category.productivity",
       "hardenedRuntime": true,
