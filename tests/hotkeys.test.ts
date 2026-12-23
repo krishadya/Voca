@@ -177,3 +177,50 @@ test('actual helper pipe handles split lines and reports PTT receipt separately 
     rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test('granting access after recovery is exhausted restores the shortcut without a restart', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'] })
+  const settle = async (): Promise<void> => { for (let i = 0; i < 10; i++) await Promise.resolve() }
+  Object.assign(access, { trusted: false, fnReady: false })
+  const statuses: string[] = []
+  const service = new HotkeyService({
+    shortcut: { key: 'FnControl', modifiers: [] },
+    onPressed() {}, onReleased() {}, onToggle() {}, onStatusChanged: (status) => statuses.push(status.mode)
+  })
+  try {
+    assert.equal((await service.start()).mode, 'unavailable')
+    for (let i = 0; i < 8; i++) { t.mock.timers.tick(5000); await settle() }
+    const exhausted = FnControlMonitor.current.starts
+    t.mock.timers.tick(60_000); await settle()
+    assert.equal(FnControlMonitor.current.starts, exhausted)
+    Object.assign(access, { trusted: true, fnReady: true })
+    service.retryAccess()
+    t.mock.timers.tick(1); await settle()
+    assert.equal(statuses.at(-1), 'hold')
+    const healthy = FnControlMonitor.current.starts
+    service.retryAccess()
+    t.mock.timers.tick(1); await settle()
+    assert.equal(FnControlMonitor.current.starts, healthy)
+  } finally { service.stop(); Object.assign(access, { trusted: true, fnReady: true }) }
+})
+
+test('granting access upgrades an F8 toggle fallback to hold-to-talk', async () => {
+  access.trusted = false
+  const events: string[] = []
+  const service = new HotkeyService({
+    shortcut: { key: 'F8', modifiers: [] },
+    onPressed: () => events.push('down'), onReleased: () => events.push('up'), onToggle: () => events.push('toggle'),
+    onStatusChanged() {}
+  })
+  try {
+    assert.equal((await service.start()).mode, 'toggle')
+    service.retryAccess()
+    assert.equal(globalShortcut.isRegistered('F8'), true)
+    access.trusted = true
+    service.retryAccess()
+    assert.equal(globalShortcut.isRegistered('F8'), false)
+    const event = { keycode: UiohookKey.F8, metaKey: false, ctrlKey: false, altKey: false, shiftKey: false }
+    uIOhook.emit('keydown', event); uIOhook.emit('keyup', event)
+    assert.deepEqual(events, ['down', 'up'])
+  } finally { service.stop(); access.trusted = true }
+})

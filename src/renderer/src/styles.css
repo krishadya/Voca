@@ -266,6 +266,7 @@ kbd {
 .utility-status strong { font-size: 12px; font-weight: 620; }
 .utility-status p { margin-top: 3px; }
 .utility-status.is-listening .status-dot { background: var(--accent); box-shadow: 0 0 0 4px var(--accent-subtle); }
+.utility-status.needs-access .status-dot { background: var(--error); box-shadow: 0 0 0 4px var(--error-subtle); }
 
 .settings-group {
   overflow: hidden;
@@ -374,6 +375,7 @@ kbd {
 .access-dot { flex: 0 0 auto; background: var(--muted); box-shadow: none; }
 .access-dot.ready { background: var(--success); box-shadow: 0 0 0 3px var(--success-subtle); }
 .access-summary p { margin: 0; }
+.access-summary button { margin-left: auto; }
 .access-summary strong,
 .access-summary span { display: block; }
 .access-summary strong { font-size: 11px; }

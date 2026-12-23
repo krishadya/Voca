@@ -411,11 +411,13 @@ function PageHeader({ title, description }: { title: string; description: string
 }
 
 function GeneralPage({ state }: { state: AppState }): React.JSX.Element {
+  const microphoneBlocked = state.microphoneStatus === 'denied' || state.microphoneStatus === 'restricted'
+  const needsAccess = !state.accessibilityGranted || microphoneBlocked || state.hotkeyMode === 'unavailable'
   return (
     <>
       <PageHeader title="General" description="Configure how Voca listens, processes, and inserts your voice." />
-      <div className={`utility-status ${state.listening ? 'is-listening' : ''}`}>
-        <div><span className="status-dot" /><div><strong>{state.listening ? 'Listening' : 'Voca is ready'}</strong><p>{state.listening ? 'Release your shortcut to stop recording.' : state.hotkeyMessage}</p></div></div>
+      <div className={`utility-status ${state.listening ? 'is-listening' : needsAccess ? 'needs-access' : ''}`}>
+        <div><span className="status-dot" /><div><strong>{state.listening ? 'Listening' : needsAccess ? 'Voca needs permission' : 'Voca is ready'}</strong><p>{state.listening ? 'Release your shortcut to stop recording.' : state.hotkeyMessage}</p></div></div>
         <button type="button" className={state.listening ? 'button-secondary' : 'button-primary'} onClick={() => void window.voca.toggleListening()}>{state.listening ? 'Stop Listening' : 'Start Listening'}</button>
       </div>
       <section className="settings-group">
@@ -441,9 +443,11 @@ function GeneralPage({ state }: { state: AppState }): React.JSX.Element {
         </div>
       </section>
       <section className="access-summary">
-        <div><span className={state.microphoneStatus === 'granted' ? 'access-dot ready' : 'access-dot'} /><p><strong>Microphone</strong><span>{state.microphoneStatus === 'granted' ? 'Ready' : state.microphoneStatus}</span></p></div>
-        <div><span className={state.accessibilityGranted ? 'access-dot ready' : 'access-dot'} /><p><strong>Accessibility</strong><span>{state.accessibilityGranted ? 'Ready' : 'Not enabled'}</span></p></div>
+        <div><span className={state.microphoneStatus === 'granted' ? 'access-dot ready' : 'access-dot'} /><p><strong>Microphone</strong><span>{state.microphoneStatus === 'granted' ? 'Ready' : state.microphoneStatus}</span></p>{state.microphoneStatus !== 'granted' && <button type="button" className="button-secondary" onClick={() => void (microphoneBlocked ? window.voca.openPermissionSettings('microphone') : window.voca.requestMicrophonePermission())}>{microphoneBlocked ? 'Open Settings' : 'Allow'}</button>}</div>
+        <div><span className={state.accessibilityGranted ? 'access-dot ready' : 'access-dot'} /><p><strong>Accessibility</strong><span>{state.accessibilityGranted ? 'Ready' : 'Not enabled'}</span></p>{!state.accessibilityGranted && <button type="button" className="button-secondary" onClick={() => void window.voca.openPermissionSettings('accessibility')}>Open Settings</button>}</div>
       </section>
+      {!state.accessibilityGranted && <p className="permission-note">Turn on Voca under Privacy &amp; Security → Accessibility (System &amp; App Protection Override on macOS 27.3 and later). If Voca is already on there, select it, click −, then add it again from Applications. Voca reconnects automatically.</p>}
+      {state.accessibilityGranted && state.hotkeyMode === 'unavailable' && <p className="permission-note">Accessibility is on, but the shortcut listener is not running. Also allow Voca under Input Monitoring, then return here. <button type="button" className="button-quiet" onClick={() => void window.voca.openPermissionSettings('input-monitoring')}>Open Input Monitoring</button></p>}
     </>
   )
 }

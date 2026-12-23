@@ -251,6 +251,32 @@ export class HotkeyService {
     schedule(firstDelay)
   }
 
+  /**
+   * Call when the user may have just granted keyboard access in System Settings.
+   * Bounded recovery can already be exhausted by then, so begin a new episode.
+   */
+  retryAccess(): void {
+    if (!this.started || this.sleeping || this.suspended || this.reconfiguring) return
+    if (this.shortcut.key === 'FnControl') {
+      if (this.fnMonitor.ready) return
+      this.cancelRecovery()
+      this.recoveryAttempts = 0
+      this.recover('access may have changed', 0)
+      return
+    }
+    if (process.platform !== 'darwin' || this.usingNativeHook ||
+        !systemPreferences.isTrustedAccessibilityClient(false)) return
+    try {
+      this.startNativeHook()
+    } catch (error) {
+      console.warn('[hotkey] Native hook failed; keeping toggle fallback.', error)
+      return
+    }
+    // Hold-to-talk replaces the toggle; never leave both listening.
+    globalShortcut.unregister(hotkeyToAccelerator(this.shortcut)!)
+    this.publishStatus()
+  }
+
   private startStandardShortcut(): void {
     if (process.platform === 'darwin') {
       const accessibilityGranted = systemPreferences.isTrustedAccessibilityClient(true)

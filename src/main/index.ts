@@ -108,6 +108,8 @@ let hotkeyChangePending = false
 let hotkeyCaptureActive = false
 let microphoneStatus = 'unknown'
 let accessibilityGranted = false
+let permissionTimer: ReturnType<typeof setInterval> | null = null
+const PERMISSION_POLL_MS = 2000
 let onboardingComplete = false
 let processingMode: ProcessingMode = 'clean'
 let autoPaste = true
@@ -860,6 +862,19 @@ function cancelInterruptedRecording(): void {
   logPtt('recording cancelled by interruption', { sessionId: recordingSessionId })
 }
 
+/** macOS does not notify apps about privacy changes, so re-read them. */
+function refreshPermissions(retryHotkey = false): void {
+  if (process.platform !== 'darwin' || quitting || systemSleeping) return
+  const microphone = systemPreferences.getMediaAccessStatus('microphone')
+  const trusted = systemPreferences.isTrustedAccessibilityClient(false)
+  const newlyTrusted = trusted && !accessibilityGranted
+  const changed = microphone !== microphoneStatus || trusted !== accessibilityGranted
+  microphoneStatus = microphone
+  accessibilityGranted = trusted
+  if (changed) broadcastState()
+  if (newlyTrusted || (retryHotkey && hotkeyMode !== 'hold')) hotkeyService?.retryAccess()
+}
+
 function onSystemSuspend(): void {
   if (quitting || systemSleeping) return
   systemSleeping = true
@@ -1236,9 +1251,13 @@ function installIpcHandlers(): void {
   })
   ipcMain.handle(IPC.requestAccessibilityPermission, (event) => {
     if (!isSettingsSender(event.sender.id)) return false
-    accessibilityGranted =
-      process.platform === 'darwin' ? systemPreferences.isTrustedAccessibilityClient(true) : true
-    broadcastState()
+    if (process.platform === 'darwin') {
+      systemPreferences.isTrustedAccessibilityClient(true)
+      refreshPermissions(true)
+    } else {
+      accessibilityGranted = true
+      broadcastState()
+    }
     return accessibilityGranted
   })
   ipcMain.handle(IPC.openPermissionSettings, async (event, target: unknown) => {
@@ -1347,6 +1366,8 @@ void app.whenReady().then(async () => {
   settingsWindow.once('ready-to-show', () => {
     if (!onboardingComplete) showSettings()
   })
+  // The user is often returning from System Settings.
+  settingsWindow.on('focus', () => refreshPermissions(true))
   tray = createTray()
   installIpcHandlers()
   configureMediaPermissions()
@@ -1380,10 +1401,22 @@ void app.whenReady().then(async () => {
   accessibilityGranted =
     process.platform === 'darwin' ? systemPreferences.isTrustedAccessibilityClient(false) : true
   broadcastState()
+  if (process.platform === 'darwin') {
+    if (onboardingComplete && !accessibilityGranted) {
+      // Returning user whose access is missing: explain it instead of failing silently.
+      // F8-style shortcuts already prompt while starting; Fn + Control does not.
+      if (hotkey.key === 'FnControl') systemPreferences.isTrustedAccessibilityClient(true)
+      showSettings()
+    }
+    permissionTimer = setInterval(() => {
+      if (!accessibilityGranted || microphoneStatus !== 'granted') refreshPermissions()
+    }, PERMISSION_POLL_MS)
+  }
 })
 
 app.on('before-quit', () => {
   quitting = true
+  if (permissionTimer) clearInterval(permissionTimer)
   powerMonitor.removeListener('suspend', onSystemSuspend)
   powerMonitor.removeListener('resume', onSystemResume)
   // Cancel before stopping the hook; shutdown is never a normal PTT release.
