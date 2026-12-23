@@ -45,8 +45,9 @@ export class ProviderCredentialsService {
     return this.storedKeys[provider] ?? this.environmentKeys[provider]
   }
 
-  hasAllRequiredKeys(): boolean {
-    return PROVIDERS.every((provider) => Boolean(this.getKey(provider)))
+  /** Groq transcribes and cleans up. Gemini is an optional backup for cleanup. */
+  hasRequiredKeys(): boolean {
+    return Boolean(this.getKey('groq'))
   }
 
   getState(provider: ProviderId): ProviderConnectionState {

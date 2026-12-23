@@ -11,6 +11,10 @@ import { access, FnControlMonitor, globalShortcut, uIOhook, UiohookKey } from '.
 import './recording.test'
 import './latency.test'
 import './recovery.test'
+import './notch.test'
+import './cleanup.test'
+import './voice.test'
+import './app-extras.test'
 
 test('default, serialization, validation, and native-only accelerator', () => {
   assert.equal(formatHotkey(DEFAULT_HOTKEY), 'Fn + Control')

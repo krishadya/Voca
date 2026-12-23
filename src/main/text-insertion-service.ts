@@ -42,7 +42,10 @@ async function copyForManualPaste(text: string, error?: unknown): Promise<TextIn
 }
 
 export class TextInsertionService {
-  constructor(private readonly delay: (ms: number) => Promise<void> = wait) {}
+  constructor(
+    private readonly delay: (ms: number) => Promise<void> = wait,
+    private readonly spaceWasStripped: (text: string) => Promise<boolean> = async () => false
+  ) {}
 
   insert(text: string, autoPaste: boolean, options: InsertionOptions = {}): Promise<TextInsertionResult> {
     return clipboardCoordinator.run(() => {
@@ -64,6 +67,8 @@ export class TextInsertionService {
       return copyForManualPaste(text, new Error('Accessibility permission is not enabled'))
     }
 
+    // The trailing space keeps the next dictation from running into this one.
+    const pasted = `${text} `
     let clipboardSnapshot: ClipboardSnapshot | null = null
     try {
       clipboardSnapshot = await snapshotClipboard()
@@ -73,10 +78,10 @@ export class TextInsertionService {
 
     if (!isCurrent()) return cancelled
     try {
-      await clipboard.writeText(text)
+      await clipboard.writeText(pasted)
       await this.delay(CLIPBOARD_SETTLE_MS)
       if (!isCurrent()) {
-        const restored = await this.restore(text, clipboardSnapshot)
+        const restored = await this.restore(pasted, clipboardSnapshot)
         return { ...restored, status: 'cancelled' }
       }
       uIOhook.keyTap(UiohookKey.V, [UiohookKey.Meta])
@@ -89,8 +94,18 @@ export class TextInsertionService {
     // Restoration still holds the shared clipboard transaction until safe.
     try { options.onPasted?.() }
     catch { console.warn('[insertion] Paste notification failed.') }
+    const spacing = this.typeMissingSpace(text, isCurrent)
     await this.delay(CLIPBOARD_RESTORE_MS)
-    return this.restore(text, clipboardSnapshot)
+    await spacing
+    return this.restore(pasted, clipboardSnapshot)
+  }
+
+  /** Address bars drop the pasted space, but they accept a typed one. */
+  private async typeMissingSpace(text: string, isCurrent: () => boolean): Promise<void> {
+    try {
+      // A newer recording means the shortcut keys may be held down again.
+      if (await this.spaceWasStripped(text) && isCurrent()) uIOhook.keyTap(UiohookKey.Space)
+    } catch { console.warn('[insertion] Could not check the space after pasting.') }
   }
 
   private async restore(text: string, clipboardSnapshot: ClipboardSnapshot | null): Promise<TextInsertionResult> {

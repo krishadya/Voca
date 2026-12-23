@@ -56,6 +56,18 @@ const api = {
   openPermissionSettings: (target: PermissionSettingsTarget): Promise<void> =>
     ipcRenderer.invoke(IPC.openPermissionSettings, target),
   completeOnboarding: (): Promise<boolean> => ipcRenderer.invoke(IPC.completeOnboarding),
+  setSoundsEnabled: (enabled: boolean): Promise<void> => ipcRenderer.invoke(IPC.setSoundsEnabled, enabled),
+  setOpenAtLogin: (enabled: boolean): Promise<void> => ipcRenderer.invoke(IPC.setOpenAtLogin, enabled),
+  openDownloadPage: (): Promise<void> => ipcRenderer.invoke(IPC.openDownloadPage),
+  copyRecent: (index: number): Promise<boolean> => ipcRenderer.invoke(IPC.copyRecent, index),
+  openSettings: (): Promise<void> => ipcRenderer.invoke(IPC.openSettings),
+  quitApp: (): Promise<void> => ipcRenderer.invoke(IPC.quitApp),
+  reportAudioLevel: (level: number): void => { ipcRenderer.send(IPC.audioLevel, level) },
+  onAudioLevel: (callback: (level: number) => void): (() => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, level: number): void => callback(level)
+    ipcRenderer.on(IPC.audioLevel, listener)
+    return () => ipcRenderer.removeListener(IPC.audioLevel, listener)
+  },
   onListeningChanged: (callback: (state: AppState) => void): (() => void) => {
     const listener = (_event: Electron.IpcRendererEvent, state: AppState): void => callback(state)
     ipcRenderer.on(IPC.listeningChanged, listener)

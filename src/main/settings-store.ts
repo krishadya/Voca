@@ -15,6 +15,7 @@ export interface AppSettings {
   hotkey: HotkeyConfig
   hotkeyPreference: 'default' | 'custom'
   onboardingComplete: boolean
+  soundsEnabled: boolean
 }
 
 export interface LoadedAppSettings extends AppSettings {
@@ -29,7 +30,8 @@ const DEFAULT_SETTINGS: AppSettings = {
   aggregateMetrics: EMPTY_AGGREGATE_METRICS,
   hotkey: DEFAULT_HOTKEY,
   hotkeyPreference: 'default',
-  onboardingComplete: false
+  onboardingComplete: false,
+  soundsEnabled: true
 }
 
 function isProcessingMode(value: unknown): value is ProcessingMode {
@@ -59,6 +61,7 @@ export class SettingsStore {
         hotkey?: unknown
         hotkeyPreference?: unknown
         onboardingComplete?: unknown
+        soundsEnabled?: unknown
       }
       const savedHotkey = normalizeHotkey(settings.hotkey)
       const followsDefault = settings.hotkey === undefined || (
@@ -86,6 +89,7 @@ export class SettingsStore {
           typeof settings.onboardingComplete === 'boolean'
             ? settings.onboardingComplete
             : DEFAULT_SETTINGS.onboardingComplete,
+        soundsEnabled: typeof settings.soundsEnabled === 'boolean' ? settings.soundsEnabled : DEFAULT_SETTINGS.soundsEnabled,
         onboardingStateWasPresent: typeof settings.onboardingComplete === 'boolean'
       }
     } catch (error) {

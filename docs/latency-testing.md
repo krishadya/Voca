@@ -24,10 +24,10 @@ Look for single-line `[ptt ...] latency` records with the same `sessionId` and
 | `recorder-finalization` | Renderer stop request to stop event. |
 | `recorder-stop-to-audio-ready` | Stop event through Blob construction and ArrayBuffer conversion. |
 | `audio-ipc` | Ready ArrayBuffer to main-process audio receipt. |
-| `groq-prepare` / `gemini-prepare` | Key lookup and request-body preparation. |
-| `groq-request` / `gemini-request` | Fetch through response headers: includes networking, upload and provider response wait, not an isolated server inference metric. |
-| `groq-decode` / `gemini-decode` | Response-body download and JSON decoding. |
-| `groq-total` / `gemini-total` | Entire service call, including preparation and decoding; emitted on failure too. |
+| `groq-prepare` / `cleanup-prepare` | Key lookup and request-body preparation. |
+| `groq-request` / `cleanup-request` | Fetch through response headers: includes networking, upload and provider response wait, not an isolated server inference metric. |
+| `groq-decode` / `cleanup-decode` | Response-body download and JSON decoding. |
+| `groq-total` / `cleanup-total` | Entire service call, including preparation and decoding; emitted on failure too. |
 | `active-app-capture` / `selected-text-capture` | Dev Prompt context collection during recording; selection includes any clipboard queue wait. |
 | `context-wait-after-groq` | Remaining context wait after transcription. Normally near zero for longer recordings. |
 | `release-to-final-output` | Final text available, before insertion. |
@@ -48,12 +48,12 @@ The overlay acknowledges paste dispatch without waiting for clipboard cleanup.
 The 100 ms clipboard settle and 900 ms restoration delays have not been shortened.
 Selection capture and paste share a queue to prevent overlapping restoration.
 
-## Stats interpretation
+## Stored averages
 
-The existing Stats `Avg total` remains release-to-final-output, **not** time to
+The stored average total remains release-to-final-output, **not** time to
 paste. Existing aggregate data is preserved; it is not mixed with a new timing
-definition. Transcription/Gemini averages measure complete service calls. Raw
-has no Gemini request and is excluded from the Gemini average. Stats still count
+definition. Transcription and cleanup averages measure complete service calls. Raw
+has no cleanup request and is excluded from the cleanup average. Totals still count
 generated dictations, even if insertion falls back to manual copy.
 
 ## Compare runs and check reliability
@@ -69,9 +69,9 @@ generated dictations, even if insertion falls back to manual copy.
    Do not compare old Stats totals with new paste-dispatch measurements.
 5. Test Fn then Control and Control then Fn; release either; repeat with F8 and
    a custom shortcut. Test quick taps and repeated sessions while processing.
-6. Confirm Raw has no Gemini/context calls, Clean has no context calls, and Dev
+6. Confirm Raw has no cleanup or context calls, Clean has no context calls, and Dev
    Prompt still incorporates selected text and active-app context.
-7. Verify Detailed/Minimal success, Auto Paste off, missing permissions/provider
+7. Verify success, Auto Paste off, missing permissions/provider
    errors, and unchanged clipboard contents after restoration. Copy something
    else during restoration and confirm Voca does not replace it. Start a new
    Dev Prompt recording during restoration to exercise the shared queue.

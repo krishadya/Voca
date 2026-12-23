@@ -16,6 +16,15 @@ static void modifier(CGKeyCode key, CGEventFlags flags, uint64_t timestamp) {
 }
 
 int main(void) {
+    // Esc counts once per press, and not if it was already down when watching began.
+    VocaEscapeKey esc = {0};
+    assert(!voca_escape_pressed(&esc, true));
+    assert(!voca_escape_pressed(&esc, false));
+    assert(voca_escape_pressed(&esc, true));
+    assert(!voca_escape_pressed(&esc, true));
+    assert(!voca_escape_pressed(&esc, false));
+    assert(voca_escape_pressed(&esc, true));
+
     modifier(kVK_Function, kCGEventFlagMaskSecondaryFn, 1);
     modifier(kVK_Control, kCGEventFlagMaskControl, 2);
     assert(state.held);

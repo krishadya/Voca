@@ -1,0 +1,77 @@
+/* Notch overlay, hover panel and resting pill. */
+.notch-stage { --spring: cubic-bezier(0.3, 1.35, 0.45, 1); position: fixed; inset: 0; overflow: hidden; background: transparent; user-select: none; }
+.notch-shape {
+  position: absolute; top: 0; left: 50%; overflow: hidden;
+  width: var(--notch-w); height: var(--notch-h); transform: translateX(-50%);
+  border-radius: 0 0 12px 12px; background: #000; color: #f5f3ee;
+  transition: width 340ms var(--spring), height 340ms var(--spring), border-radius 240ms ease-out;
+}
+.has-notch .notch-shape.is-live { width: calc(var(--notch-w) + 132px); height: calc(var(--notch-h) + 7px); border-radius: 0 0 20px 20px; }
+.has-notch .notch-shape.is-message { width: 400px; height: calc(var(--notch-h) + 82px); border-radius: 0 0 26px 26px; }
+.has-notch .notch-shape.is-short { height: calc(var(--notch-h) + 46px); }
+.has-notch .notch-shape.is-panel { width: 404px; height: calc(var(--notch-h) + 238px); border-radius: 0 0 30px 30px; }
+
+.is-pill .notch-shape { top: 6px; border-radius: 22px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.13); }
+.is-pill .notch-shape.is-live { width: 200px; height: 42px; }
+.is-pill .notch-shape.is-message { width: 400px; height: 122px; }
+.is-pill .notch-shape.is-short { height: 84px; }
+.is-pill .notch-shape.is-panel { width: 404px; height: 278px; border-radius: 28px; }
+
+.notch-top { position: absolute; top: 0; right: 0; left: 0; display: flex; height: calc(var(--notch-h) + 7px); align-items: center; justify-content: space-between; padding: 0 15px; opacity: 0; transition: opacity 130ms ease-out; }
+.is-pill .notch-top { height: 42px; }
+.is-live .notch-top, .is-message .notch-top, .is-panel .notch-top { opacity: 1; transition-delay: 90ms; }
+.notch-right { display: flex; height: 26px; align-items: center; color: #e8bc68; font-size: 12px; font-weight: 600; }
+.notch-bars { display: flex; height: 24px; align-items: center; gap: 2.5px; }
+.notch-bars i { width: 2.5px; height: 24px; border-radius: 3px; background: #e8bc68; transform: scaleY(0.17); }
+.notch-dots { display: flex; gap: 5px; }
+.notch-dots i { width: 6px; height: 6px; border-radius: 50%; background: #e8bc68; animation: notch-dot 1s infinite; }
+.notch-dots i:nth-child(2) { animation-delay: 140ms; }
+.notch-dots i:nth-child(3) { animation-delay: 280ms; }
+.notch-tick { width: 21px; height: 21px; }
+.notch-tick path { fill: none; stroke: #76bd87; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 24; stroke-dashoffset: 24; animation: notch-draw 300ms 60ms ease-out forwards; }
+
+.notch-message, .notch-body { position: absolute; top: calc(var(--notch-h) + 10px); right: 0; left: 0; padding: 0 20px; opacity: 0; transition: opacity 140ms ease-out; }
+.is-pill .notch-message, .is-pill .notch-body { top: 46px; }
+.is-message .notch-message, .is-panel .notch-body { opacity: 1; transition-delay: 130ms; }
+.notch-message strong { display: block; overflow: hidden; font-size: 14px; font-weight: 620; text-overflow: ellipsis; white-space: nowrap; }
+.notch-message span { display: -webkit-box; overflow: hidden; margin-top: 3px; color: #a5a19a; font-size: 13px; line-height: 1.35; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+
+.notch-body button { min-height: 32px; flex: none; padding: 0 13px; border: 0; border-radius: 9px; color: #f5f3ee; background: #232326; font: inherit; font-size: 13px; cursor: default; transition: background 120ms ease-out; }
+.notch-body button:hover { background: #303034; }
+.notch-body button:active { background: #3a3a3f; }
+.notch-modes { display: flex; padding: 3px; border-radius: 12px; background: #19191c; }
+.notch-body .notch-modes button { flex: 1; background: none; }
+.notch-body .notch-modes button[aria-pressed='true'] { color: #17130a; background: #e8bc68; font-weight: 650; }
+.notch-recent { height: 122px; margin: 10px 0 0; padding: 0; list-style: none; }
+.notch-recent li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0; }
+.notch-recent span { overflow: hidden; min-width: 0; color: #d8d5ce; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.notch-empty { display: grid; height: 122px; margin: 10px 24px 0; place-items: center; color: #a5a19a; font-size: 13px; line-height: 1.45; text-align: center; }
+.notch-body footer { display: flex; justify-content: space-between; margin-top: 10px; }
+.notch-body .notch-plain { margin-left: -13px; color: #a5a19a; background: none; }
+
+/* Vo */
+.vo { display: block; overflow: visible; }
+.vo g, .vo rect { transform-box: fill-box; }
+.vo-body, .vo-all { transform-origin: 50% 100%; }
+.vo-eyes { transform-origin: 50% 50%; animation: vo-blink 4.6s infinite; }
+.vo-idle .vo-body { animation: vo-breathe 3.4s ease-in-out infinite; }
+.vo-listening .vo-body { transform: scale(calc(1 + var(--level, 0) * 0.08), calc(1 + var(--level, 0) * 0.13)); }
+.vo-thinking .vo-face { animation: vo-look 1.5s ease-in-out infinite; }
+.vo-thinking .vo-body { animation: vo-sway 1.5s ease-in-out infinite; }
+.vo-happy .vo-all { animation: vo-hop 560ms cubic-bezier(0.3, 1.35, 0.45, 1); }
+.vo-worried .vo-all { animation: vo-shake 380ms ease-out; }
+
+@keyframes notch-dot { 0%, 60%, 100% { opacity: 0.25; transform: none; } 30% { opacity: 1; transform: translateY(-4px); } }
+@keyframes notch-draw { to { stroke-dashoffset: 0; } }
+@keyframes vo-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.08); } }
+@keyframes vo-breathe { 50% { transform: scaleY(1.03); } }
+@keyframes vo-look { 0%, 100% { transform: translateX(-3px); } 50% { transform: translateX(3px); } }
+@keyframes vo-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes vo-hop { 35% { transform: translateY(-9px) scale(0.96, 1.06); } 75% { transform: scale(1.06, 0.93); } }
+@keyframes vo-shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .notch-stage *, .notch-shape { animation: none !important; transition: none !important; }
+  .notch-tick path { stroke-dashoffset: 0; }
+}
+.notch-body footer .notch-update { color: #e8bc68; }

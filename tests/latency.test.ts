@@ -70,7 +70,7 @@ test('paste notification precedes the 900ms cleanup without shortening clipboard
   const result = service.insert('generated', true, { onPasted: () => { pastedAt = now } })
   await flush()
   assert.equal(pastedAt, 100)
-  assert.equal(await clipboard.readText(), 'generated')
+  assert.equal(await clipboard.readText(), 'generated ', 'a trailing space separates consecutive dictations')
   assert.deepEqual(waits, [100, 900])
   assert.equal(tap.mock.callCount(), 1)
   let selectionStarted = false
@@ -81,6 +81,20 @@ test('paste notification precedes the 900ms cleanup without shortening clipboard
   assert.equal((await result).clipboardRestored, true)
   assert.equal(await next, 'original clipboard')
   assert.equal(now - pastedAt, 900)
+})
+
+test('a space is typed only when the field dropped the pasted one and no new recording began', async (t) => {
+  for (const [stripped, current, expected] of [[true, true, 1], [false, true, 0], [true, false, 0]] as const) {
+    let recordingIsCurrent = true
+    const tap = t.mock.method(uIOhook, 'keyTap', () => {})
+    const service = new TextInsertionService(async () => {}, async () => { recordingIsCurrent = current; return stripped })
+    assert.equal((await service.insert('hello.', true, { isCurrent: () => recordingIsCurrent })).status, 'pasted')
+    assert.equal(tap.mock.calls.filter(({ arguments: [key] }) => key === UiohookKey.Space).length, expected)
+    tap.mock.restore()
+  }
+  const failing = new TextInsertionService(async () => {}, async () => { throw new Error('helper missing') })
+  t.mock.method(uIOhook, 'keyTap', () => {})
+  assert.equal((await failing.insert('hello.', true)).status, 'pasted')
 })
 
 test('stale insertion cancels while queued or settling, without pasting or losing original clipboard', async (t) => {

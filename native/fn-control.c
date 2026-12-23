@@ -4,7 +4,10 @@
 #include <string.h>
 #include <sys/time.h>
 #include <unistd.h>
+#include <stdlib.h>
 #include "fn-control-state.h"
+#include "typed-space.h"
+#include "escape-watch.h"
 
 static CFMachPortRef tap;
 static VocaFnControlState state = {0};
@@ -80,6 +83,12 @@ static void heartbeat(CFRunLoopTimerRef timer, void *context) {
 }
 
 int main(int argc, char **argv) {
+    if (argc == 2 && strcmp(argv[1], "--watch-escape") == 0) return voca_watch_escape();
+    if (argc == 3 && strcmp(argv[1], "--space-missing-after") == 0) {
+        UniChar last = (UniChar)strtoul(argv[2], NULL, 10);
+        puts(voca_check_space(voca_front_app(), last) == VOCA_SPACE_MISSING ? "yes" : "no");
+        return 0;
+    }
     diagnostics = argc == 2 && strcmp(argv[1], "--diagnostics") == 0;
     setvbuf(stdout, NULL, _IOLBF, 0);
     parent_pid = getppid();

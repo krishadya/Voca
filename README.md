@@ -14,14 +14,13 @@
   <img alt="React" src="https://img.shields.io/badge/React-19191C?style=flat-square&logo=react&logoColor=E8BC68">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-19191C?style=flat-square&logo=typescript&logoColor=E8BC68">
   <img alt="Groq Whisper" src="https://img.shields.io/badge/Groq-Whisper-19191C?style=flat-square">
-  <img alt="Gemini" src="https://img.shields.io/badge/Gemini-AI-19191C?style=flat-square&logo=googlegemini&logoColor=E8BC68">
   <a href="https://github.com/krishadya/Voca/releases/latest">
     <img alt="Latest Release" src="https://img.shields.io/github/v/release/krishadya/Voca?style=flat-square&color=E8BC68&labelColor=19191C">
   </a>
 </p>
 
 <p align="center">
-  Voca is a macOS menu-bar utility that turns natural speech into raw transcripts,
+  Voca is a macOS app that lives in your notch and turns natural speech into raw transcripts,
   polished text, or structured developer prompts and inserts the result directly
   into the app you're already using.
 </p>
@@ -35,7 +34,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/voca-hero.png" width="960" alt="Voca General settings">
+  <img src="docs/assets/voca-social.png" width="960" alt="Say it. Voca types it.">
 </p>
 
 ## Demo
@@ -47,49 +46,24 @@ See Voca go from **speech → transcription → developer intent → automatic i
 ## Features
 
 - Configurable global hold-to-talk shortcut with a Fn + Control default; F8 remains selectable
-- Groq `whisper-large-v3-turbo` transcription
+- Fast Groq transcription and cleanup; only a free Groq key is required
 - Raw, Clean, and Dev Prompt processing modes
 - Active-app and selected-text context for developer prompts
 - Automatic insertion into the active application
 - Custom developer vocabulary for technical names and casing
-- Detailed and Minimal floating overlays
+- Lives in the notch: switch modes, copy your last three dictations, or open settings
+- A small pill at the top of the screen on Macs without a notch
+- Press Esc to cancel while recording or processing
 - First-run onboarding with encrypted API-key storage
-- Local aggregate performance stats without transcript history
+- A notice when a new version is available
 
 ## Modes
 
 | Mode | Behavior |
 | --- | --- |
-| **Raw** | Returns the Groq transcript unchanged. Gemini is not called. |
-| **Clean** | Removes filler and repetition while correcting punctuation, capitalization, and obvious grammar without changing meaning. |
+| **Raw** | Returns the Groq transcript unchanged, with no cleanup step. |
+| **Clean** | Removes filler and repetition while correcting punctuation, capitalization, and obvious grammar without changing meaning. If you correct yourself, only the final version stays. |
 | **Dev Prompt** | Turns spoken developer intent into a concise coding-agent prompt using active-app and selected-text context when relevant. |
-
-## Product showcase
-
-### Dev Prompt in context
-
-<p align="center">
-  <img src="docs/assets/voca-dev-prompt.png" width="920" alt="Voca Dev Prompt mode in a developer workflow">
-</p>
-
-<p align="center">
-  <sub>Turn spoken requirements and surrounding context into a focused coding-agent prompt.</sub>
-</p>
-
-<table>
-  <tr>
-    <td width="50%" align="center">
-      <img src="docs/assets/voca-vocabulary.png" width="100%" alt="Voca Developer Vocabulary settings">
-      <br>
-      <sub><strong>Developer Vocabulary</strong><br>Preserve technical names and exact casing.</sub>
-    </td>
-    <td width="50%" align="center">
-      <img src="docs/assets/voca-stats.png" width="100%" alt="Voca local performance statistics">
-      <br>
-      <sub><strong>Local Stats</strong><br>Track aggregate usage and latency.</sub>
-    </td>
-  </tr>
-</table>
 
 ## How it works
 
@@ -97,12 +71,12 @@ See Voca go from **speech → transcription → developer intent → automatic i
 Voice
   → Groq Whisper transcription
   → optional selected-text + active-app context
-  → Gemini intent processing
+  → Groq cleanup (Gemini as an optional backup)
   → clipboard + native paste
   → active application
 ```
 
-Raw mode skips Gemini. Selected-text and active-app context are used only in Dev Prompt mode.
+Raw mode skips cleanup. If cleanup is unavailable, Voca inserts your exact words instead. Selected-text and active-app context are used only in Dev Prompt mode.
 
 ## Architecture
 
@@ -115,7 +89,7 @@ flowchart LR
     Renderer["React renderer<br/>UI + MediaRecorder"]
     Groq["Groq transcription"]
     Context["ActiveAppService<br/>SelectedTextService"]
-    Gemini["Gemini processing"]
+    Cleanup["Cleanup<br/>Groq, optional Gemini backup"]
     Insert["TextInsertionService<br/>clipboard + Command-V"]
     Target["Active macOS application"]
     Settings["Local settings"]
@@ -129,7 +103,7 @@ flowchart LR
     Main -->|audio in memory| Groq
     Groq --> Main
     Context --> Main
-    Main -->|Clean or Dev Prompt| Gemini
+    Main -->|Clean or Dev Prompt| Cleanup
     Main --> Insert
     Insert --> Target
     Settings <--> Main
@@ -140,32 +114,34 @@ The renderer runs with `contextIsolation` enabled and without Node integration. 
 
 ## Privacy & Security
 
-- Groq and Gemini API keys are encrypted locally with Electron `safeStorage`.
+- Your Groq key, and a Gemini key if you add one, are encrypted locally with Electron `safeStorage`.
 - Audio is processed in memory and is not saved to disk by Voca.
-- Transcript content is not persisted.
+- Transcripts are not saved to disk. The last three stay in memory until you quit.
 - Transcript logging is disabled in packaged builds.
-- Only aggregate counts and latency data are stored for Stats.
+- Only aggregate counts and latency data are stored locally.
+- Voca asks GitHub once a day whether a new version exists and sends no information about you.
+- Gemini receives text only if you add a Gemini key and Groq cannot process it.
 - Voca has no accounts, backend, analytics service, or database.
 
 Relevant audio, text, and context are still sent to the configured provider APIs when required and are subject to their respective policies.
 
 ## Installation
 
-The latest release, **Voca v0.1.5**, is available for Apple Silicon and Intel Macs running macOS 13 or later:
+The latest release, **Voca v0.2.0**, is available for Apple Silicon and Intel Macs running macOS 13 or later:
 
-- Apple Silicon Macs: `Voca-0.1.5-arm64.dmg`
-- Intel Macs: `Voca-0.1.5-x64.dmg`
+- Apple Silicon Macs: `Voca-0.2.0-arm64.dmg`
+- Intel Macs: `Voca-0.2.0-x64.dmg`
 
 1. Download the latest DMG from [GitHub Releases](https://github.com/krishadya/Voca/releases/latest).
 2. Open it and drag **Voca** into **Applications**.
-3. Launch Voca and complete onboarding with your own Groq and Gemini API keys.
+3. Launch Voca and complete onboarding with your own free Groq API key.
 4. Grant **Microphone** and **Accessibility** permission. Some Macs may also require **Input Monitoring**.
 
 ### Push-to-talk shortcut
 
 Hold **Fn + Control** to record, then release either key to stop. Either Control key works,
 and F8 does not need to be held. The Fn shortcut is hold-only: it never falls back to toggling.
-Select **Fn + Control (default)**, **Use F8**, or **Change** in General Settings or onboarding.
+Select **Fn + Control (default)**, **Use F8**, or **Change** in settings or onboarding.
 If your keyboard does not expose macOS Fn/Globe events, use F8 or another supported shortcut.
 F8 and custom shortcuts retain their existing Accessibility-dependent hold/toggle fallback.
 
@@ -232,7 +208,7 @@ macOS Fn events using the F8 alternative.
 
 - macOS only
 - The app is signed with a self-signed certificate and is not notarized; the first launch needs **Open Anyway**
-- Groq and Gemini require internet access and user-provided API keys
+- Requires internet access and your own Groq API key; Groq's free plan has a daily limit
 - Fn + Control requires a keyboard that exposes macOS Fn events; Fn alone and arbitrary chords such as `Space + P` are unsupported
 
 ## Tech stack
@@ -243,7 +219,7 @@ macOS Fn events using the F8 alternative.
 | UI | React, TypeScript, CSS |
 | Build | electron-vite, Vite, npm |
 | Speech-to-text | Groq API, `whisper-large-v3-turbo` |
-| Intent processing | Gemini API |
+| Cleanup | Groq API (`openai/gpt-oss-120b`, `qwen/qwen3.8-27b`), optional Gemini API |
 | Global input | `uiohook-napi`, Electron `globalShortcut` fallback |
 | Secure storage | Electron `safeStorage` |
 

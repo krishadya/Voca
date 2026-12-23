@@ -1,3 +1,4 @@
+import type { VoiceEvidence } from './voice-check'
 import type { HotkeyConfig } from './hotkey'
 
 export const IPC = {
@@ -26,7 +27,14 @@ export const IPC = {
   transcribeRecording: 'voca:transcribe-recording',
   discardRecording: 'voca:discard-recording',
   recordingDiagnostic: 'voca:recording-diagnostic',
-  recordingError: 'voca:recording-error'
+  recordingError: 'voca:recording-error',
+  audioLevel: 'voca:audio-level',
+  setSoundsEnabled: 'voca:set-sounds-enabled',
+  setOpenAtLogin: 'voca:set-open-at-login',
+  openDownloadPage: 'voca:open-download-page',
+  copyRecent: 'voca:copy-recent',
+  openSettings: 'voca:open-settings',
+  quitApp: 'voca:quit-app'
 } as const
 
 export type HotkeyMode = 'hold' | 'toggle' | 'unavailable'
@@ -96,6 +104,13 @@ export interface AppState {
   recordingSessionId: number
   overlayPhase: OverlayPhase
   overlayText: string
+  soundsEnabled: boolean
+  openAtLogin: boolean
+  /** A newer public version, once one is found. */
+  updateVersion: string | null
+  notchPanelOpen: boolean
+  /** Kept in memory only and gone when Voca quits. */
+  recentDictations: string[]
 }
 
 export interface OverlaySnapshot {
@@ -109,6 +124,7 @@ export interface RecordingPayload {
   durationMs: number
   mimeType: string
   audioData: ArrayBuffer
+  voice?: VoiceEvidence
 }
 
 export interface RecordingErrorPayload {

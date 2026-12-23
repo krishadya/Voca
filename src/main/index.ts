@@ -4,24 +4,28 @@ import { config as loadEnvironment } from 'dotenv'
 import {
   app,
   BrowserWindow,
+  clipboard,
   dialog,
   ipcMain,
-  Menu,
   powerMonitor,
   screen,
   session,
   shell,
-  systemPreferences,
-  Tray
+  systemPreferences
 } from 'electron'
 import { HotkeyService } from './hotkey-service'
-import { GroqTranscriptionService, TranscriptionError } from './groq-transcription-service'
+import { GroqTranscriptionService, TranscriptionError, transcribeWithBackup } from './groq-transcription-service'
 import { logPtt } from './ptt-diagnostics'
 import { PipelineTiming } from './pipeline-timing'
 import { captureContextForMode } from './recording-context'
 import { sanitizeRecordingDiagnostic } from '../shared/recording-diagnostics'
 import { GeminiProcessingService } from './gemini-processing-service'
-import type { GeminiProcessingContext } from './gemini-processing-service'
+import { CleanupPipeline } from './cleanup-pipeline'
+import { CancelKey, watchEscape } from './cancel-key'
+import { findUpdate } from './update-check'
+import { isPhantom } from '../shared/voice-check'
+import type { ProcessingContext } from './cleanup-prompts'
+import { GroqProcessingService } from './groq-processing-service'
 import { ActiveAppService } from './active-app-service'
 import { SelectedTextService } from './selected-text-service'
 import {
@@ -40,7 +44,9 @@ import { APIKeyStore } from './api-key-store'
 import { ProviderCredentialsService } from './provider-credentials-service'
 import { MissingProviderKeyError } from './provider-errors'
 import { TextInsertionService } from './text-insertion-service'
-import { createTrayImage } from './tray-icon'
+import { spaceWasStripped } from './typed-space'
+import { OVERLAY_HEIGHT, OVERLAY_WIDTH, topCentered } from './notch-geometry'
+import { NotchPanel, notchWindowOptions, raiseToNotch } from './notch-panel'
 import { IPC } from '../shared/ipc'
 import {
   copyHotkey,
@@ -69,30 +75,39 @@ if (!app.isPackaged) {
   loadEnvironment({ path: join(process.cwd(), '.env'), quiet: true })
 }
 
-const COMPACT_OVERLAY_WIDTH = 410
-const COMPACT_OVERLAY_HEIGHT = 92
-const RESULT_OVERLAY_WIDTH = 440
-const RESULT_OVERLAY_HEIGHT = 126
-const MINIMAL_OVERLAY_WIDTH = 128
-const MINIMAL_OVERLAY_HEIGHT = 52
-const OVERLAY_BOTTOM_GAP = 72
+const PRELOAD_PATH = join(__dirname, '../preload/index.js')
+const MAX_RECENT_DICTATIONS = 3
+const UPDATE_CHECK_EVERY_MS = 24 * 60 * 60 * 1000
+const DOWNLOAD_PAGE_URL = 'https://krishadya.github.io/Voca/'
+const ACCIDENTAL_TAP_MS = 700
+const NOTHING_HEARD_MS = 1_600
+const SETTINGS_DROP_PX = 36
+const SETTINGS_DROP_MS = 200
 const MAX_AUDIO_BYTES = 25 * 1024 * 1024
 const RECORDING_DELIVERY_TIMEOUT_MS = 5_000
-const ERROR_DISPLAY_MS = 2_200
+const ERROR_DISPLAY_MS = 3_200
 
 const transcriptionService = new GroqTranscriptionService(() =>
   providerCredentialsService?.getKey('groq')
 )
-const geminiProcessingService = new GeminiProcessingService(() =>
-  providerCredentialsService?.getKey('gemini')
+const cleanupPipeline = new CleanupPipeline(
+  new GroqProcessingService(() => providerCredentialsService?.getKey('groq')),
+  new GeminiProcessingService(() => providerCredentialsService?.getKey('gemini')),
+  () => Boolean(providerCredentialsService?.getKey('gemini')),
+  (service) => logPtt('cleanup-failed', { service })
 )
-const textInsertionService = new TextInsertionService()
+function nativeHelperPath(): string {
+  return app.isPackaged
+    ? join(process.resourcesPath, 'voca-fn-control')
+    : join(__dirname, '../../build/native/voca-fn-control')
+}
+
+const textInsertionService = new TextInsertionService(undefined, (text) => spaceWasStripped(nativeHelperPath(), text))
 const activeAppService = new ActiveAppService()
 const selectedTextService = new SelectedTextService()
 
 let settingsWindow: BrowserWindow | null = null
 let overlayWindow: BrowserWindow | null = null
-let tray: Tray | null = null
 let hotkeyService: HotkeyService | null = null
 let settingsStore: SettingsStore | null = null
 let providerCredentialsService: ProviderCredentialsService | null = null
@@ -121,7 +136,7 @@ let recordingAutoPaste = true
 let recordingVocabulary: string[] = []
 let recordingHasExternalTarget = true
 let recordingSessionId = 0
-let recordingContextPromise: Promise<GeminiProcessingContext> = Promise.resolve({})
+let recordingContextPromise: Promise<ProcessingContext> = Promise.resolve({})
 let recordingReleasedAtMs = 0
 let recordingTiming: PipelineTiming | null = null
 let lastSubmittedSessionId = 0
@@ -141,8 +156,24 @@ const overlayWindowMetadata = new WeakMap<
   { generation: number; sessionId: number; startedAtMs: number; destructionLogged: boolean }
 >()
 let quitting = false
+let overlayDisplayId: number | null = null
+let soundsEnabled = true
+let openAtLogin = false
+let recentDictations: string[] = []
+let updateVersion: string | null = null
+let updateCheckedAt = 0
+const cancelKey = new CancelKey(() => {
+  if (isBusyPhase(overlayPhase)) cancelInterruptedRecording()
+}, (onEscape) => watchEscape(nativeHelperPath(), onEscape))
+const notchPanel = new NotchPanel({
+  preload: PRELOAD_PATH,
+  load: (window, route) => loadRenderer(window, route),
+  isEnabled: () => onboardingComplete && !listening && !systemSleeping && !quitting &&
+    pendingStartToken === null && overlayPhase === 'hidden',
+  onChanged: () => broadcastState()
+})
 
-function loadRenderer(window: BrowserWindow, route: 'settings' | 'overlay'): Promise<void> {
+function loadRenderer(window: BrowserWindow, route: string): Promise<void> {
   const developmentUrl = process.env.ELECTRON_RENDERER_URL
 
   if (developmentUrl) {
@@ -154,12 +185,12 @@ function loadRenderer(window: BrowserWindow, route: 'settings' | 'overlay'): Pro
 
 function createSettingsWindow(): BrowserWindow {
   const window = new BrowserWindow({
-    width: 880,
-    height: 680,
-    minWidth: 760,
-    minHeight: 600,
+    width: 800,
+    height: 580,
+    minWidth: 720,
+    minHeight: 540,
     show: false,
-    title: 'Voca Settings',
+    title: 'Voca',
     backgroundColor: '#0d0d0e',
     titleBarStyle: 'hiddenInset',
     trafficLightPosition: { x: 16, y: 16 },
@@ -167,7 +198,9 @@ function createSettingsWindow(): BrowserWindow {
       preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: true
+      sandbox: true,
+      // Short interface sounds play here while the window is hidden.
+      autoplayPolicy: 'no-user-gesture-required'
     }
   })
 
@@ -189,48 +222,13 @@ function createSettingsWindow(): BrowserWindow {
 
 function createOverlayWindow(): BrowserWindow {
   const window = new BrowserWindow({
-    type: 'panel',
-    width: COMPACT_OVERLAY_WIDTH,
-    height: COMPACT_OVERLAY_HEIGHT,
-    show: false,
-    frame: false,
-    transparent: true,
-    resizable: false,
-    movable: false,
-    minimizable: false,
-    maximizable: false,
-    fullscreenable: false,
-    focusable: false,
-    skipTaskbar: true,
-    hasShadow: true,
-    webPreferences: {
-      preload: join(__dirname, '../preload/index.js'),
-      contextIsolation: true,
-      nodeIntegration: false,
-      sandbox: true
-    }
+    ...notchWindowOptions(PRELOAD_PATH),
+    width: OVERLAY_WIDTH,
+    height: OVERLAY_HEIGHT
   })
-
-  window.setAlwaysOnTop(true, 'floating')
-  window.setVisibleOnAllWorkspaces(true, {
-    visibleOnFullScreen: true,
-    skipTransformProcessType: true
-  })
+  raiseToNotch(window)
   window.setIgnoreMouseEvents(true)
   return window
-}
-
-function createTray(): Tray {
-  const image = createTrayImage()
-
-  if (!app.isPackaged) {
-    const size = image.getSize()
-    console.info(`[tray] template icon ready (${size.width}×${size.height})`)
-  }
-
-  const menuBar = new Tray(image)
-  menuBar.setToolTip('Voca')
-  return menuBar
 }
 
 function currentState(): AppState {
@@ -254,64 +252,13 @@ function currentState(): AppState {
     stats: summarizeMetrics(aggregateMetrics),
     recordingSessionId,
     overlayPhase,
-    overlayText
+    overlayText,
+    soundsEnabled,
+    openAtLogin,
+    updateVersion,
+    notchPanelOpen: notchPanel.isOpen,
+    recentDictations: [...recentDictations]
   }
-}
-
-function updateTrayMenu(): void {
-  if (!tray) return
-
-  tray.setContextMenu(
-    Menu.buildFromTemplate([
-      { label: 'Voca', enabled: false },
-      { type: 'separator' },
-      {
-        label: listening ? 'Stop Listening' : 'Start Listening',
-        enabled: !hotkeyCaptureActive,
-        click: () => void toggleListening('menu')
-      },
-      { label: `Shortcut: ${formatHotkey(hotkey)}`, enabled: false },
-      {
-        label: 'Mode',
-        submenu: [
-          {
-            label: 'Raw',
-            type: 'radio',
-            checked: processingMode === 'raw',
-            click: () => setProcessingMode('raw')
-          },
-          {
-            label: 'Clean',
-            type: 'radio',
-            checked: processingMode === 'clean',
-            click: () => setProcessingMode('clean')
-          },
-          {
-            label: 'Dev Prompt',
-            type: 'radio',
-            checked: processingMode === 'dev-prompt',
-            click: () => setProcessingMode('dev-prompt')
-          }
-        ]
-      },
-      {
-        label: 'Auto Paste',
-        type: 'checkbox',
-        checked: autoPaste,
-        click: () => setAutoPaste(!autoPaste)
-      },
-      { label: 'Settings', click: showSettings },
-      { type: 'separator' },
-      {
-        label: 'Quit Voca',
-        accelerator: 'Command+Q',
-        click: () => {
-          quitting = true
-          app.quit()
-        }
-      }
-    ])
-  )
 }
 
 function broadcastState(): void {
@@ -325,26 +272,61 @@ function broadcastState(): void {
   ) {
     overlayWindow.webContents.send(IPC.listeningChanged, state)
   }
-  updateTrayMenu()
+  notchPanel.send(IPC.listeningChanged, state)
+}
+
+function refreshLoginItem(): void {
+  // Unpackaged builds would register Electron itself.
+  if (app.isPackaged) openAtLogin = app.getLoginItemSettings().openAtLogin
+}
+
+/** Looks at most once a day, on launch, on wake, or when Settings opens. */
+function checkForUpdate(): void {
+  if (!app.isPackaged || Date.now() - updateCheckedAt < UPDATE_CHECK_EVERY_MS) return
+  updateCheckedAt = Date.now()
+  void findUpdate(app.getVersion()).then((version) => {
+    if (!version || version === updateVersion) return
+    updateVersion = version
+    broadcastState()
+  })
 }
 
 function showSettings(): void {
+  checkForUpdate()
+  refreshLoginItem()
   app.dock?.show()
   settingsWindow?.show()
   settingsWindow?.focus()
+  broadcastState()
+}
+
+/** Opens Settings just below the notch so it reads as coming out of the panel. */
+function dropSettingsFromNotch(): void {
+  const window = settingsWindow
+  if (!window || window.isDestroyed() || window.isVisible()) return showSettings()
+  const { workArea } = screen.getDisplayNearestPoint(screen.getCursorScreenPoint())
+  const { width, height } = window.getBounds()
+  const x = Math.round(workArea.x + (workArea.width - width) / 2)
+  const y = Math.round(workArea.y + Math.min(64, Math.max(0, (workArea.height - height) / 2)))
+  window.setOpacity(0)
+  window.setPosition(x, y - SETTINGS_DROP_PX, false)
+  showSettings()
+  const startedAt = performance.now()
+  const step = (): void => {
+    if (window.isDestroyed()) return
+    const progress = Math.min(1, (performance.now() - startedAt) / SETTINGS_DROP_MS)
+    const eased = 1 - (1 - progress) ** 3
+    window.setOpacity(eased)
+    window.setPosition(x, Math.round(y - SETTINGS_DROP_PX * (1 - eased)), false)
+    if (progress < 1) setTimeout(step, 8)
+  }
+  step()
 }
 
 function positionOverlay(): void {
   if (!overlayWindow) return
-
-  const display = screen.getDisplayNearestPoint(screen.getCursorScreenPoint())
-  const { x, y, width, height } = display.workArea
-  const overlayBounds = overlayWindow.getBounds()
-  overlayWindow.setPosition(
-    Math.round(x + (width - overlayBounds.width) / 2),
-    Math.round(y + height - overlayBounds.height - OVERLAY_BOTTOM_GAP),
-    false
-  )
+  const display = screen.getAllDisplays().find(({ id }) => id === overlayDisplayId) ?? screen.getPrimaryDisplay()
+  overlayWindow.setBounds(topCentered(display.bounds, OVERLAY_WIDTH, OVERLAY_HEIGHT), false)
 }
 
 function setProcessingMode(mode: ProcessingMode): void {
@@ -386,7 +368,6 @@ function beginHotkeyCapture(): HotkeyActionResult {
 
   hotkeyService.suspend()
   hotkeyCaptureActive = true
-  updateTrayMenu()
   return { success: true, message: 'Press your new shortcut…' }
 }
 
@@ -493,7 +474,8 @@ function saveSettings(): void {
     aggregateMetrics,
     hotkey,
     hotkeyPreference,
-    onboardingComplete
+    onboardingComplete,
+    soundsEnabled
   })
 }
 
@@ -619,7 +601,8 @@ function createOverlayForSession(sessionId: number): void {
       }
     })
 
-    void loadRenderer(window, 'overlay')
+    overlayDisplayId = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).id
+    void loadRenderer(window, notchPanel.route('overlay', overlayDisplayId))
       .then(() => {
         if (
           overlayWindow === window &&
@@ -650,11 +633,7 @@ function createOverlayForSession(sessionId: number): void {
  */
 function reassertOverlayNativeState(): void {
   if (!overlayWindow || overlayWindow.isDestroyed()) return
-  overlayWindow.setAlwaysOnTop(true, 'floating')
-  overlayWindow.setVisibleOnAllWorkspaces(true, {
-    visibleOnFullScreen: true,
-    skipTransformProcessType: true
-  })
+  raiseToNotch(overlayWindow)
 }
 
 function showCurrentOverlayWindow(): void {
@@ -668,23 +647,6 @@ function showCurrentOverlayWindow(): void {
     return
   }
 
-  const minimalIndicator =
-    overlayStyle === 'minimal' &&
-    overlayPhase !== 'copied' &&
-    overlayPhase !== 'error'
-  const isDetailedResult = overlayPhase === 'transcript' || overlayPhase === 'copied'
-  const width = minimalIndicator
-    ? MINIMAL_OVERLAY_WIDTH
-    : isDetailedResult
-      ? RESULT_OVERLAY_WIDTH
-      : COMPACT_OVERLAY_WIDTH
-  const height = minimalIndicator
-    ? MINIMAL_OVERLAY_HEIGHT
-    : isDetailedResult
-      ? RESULT_OVERLAY_HEIGHT
-      : COMPACT_OVERLAY_HEIGHT
-
-  window.setSize(width, height, false)
   positionOverlay()
   reassertOverlayNativeState()
   window.showInactive()
@@ -715,7 +677,12 @@ function setOverlay(phase: OverlayPhase, text = ''): void {
     showCurrentOverlayWindow()
   }
 
+  cancelKey.update(isBusyPhase(phase), hotkey)
   broadcastState()
+}
+
+function isBusyPhase(phase: OverlayPhase): boolean {
+  return phase === 'listening' || phase === 'transcribing' || phase === 'processing'
 }
 
 function scheduleOverlayHide(sessionId: number, delayMs: number): void {
@@ -733,16 +700,22 @@ function readableError(error: unknown): string {
 function showOperationFailure(
   sessionId: number,
   error: unknown,
-  overlayMessage = 'Transcription failed',
+  overlayMessage = "Couldn't transcribe that",
   operation = 'transcription'
 ): void {
   // A late failure from an older request must not open Settings over a new target.
   if (sessionId !== recordingSessionId) return
   if (error instanceof MissingProviderKeyError) {
     const name = error.provider === 'groq' ? 'Groq' : 'Gemini'
-    overlayMessage = `${name} API key required — open Settings`
+    overlayMessage = `Add your ${name} key in Settings`
     operation = `${error.provider} credentials`
     showSettings()
+  }
+  if (error instanceof TranscriptionError) {
+    if (error.status === 429) overlayMessage = "Groq's free limit is used up\n\nTry again in a little while."
+    else if (error.status === 401) overlayMessage = "Groq didn't accept your key\n\nCheck it under Keys in Settings."
+    else if (error.category === 'network' || error.category === 'timeout') overlayMessage = "Couldn't reach Groq\n\nCheck your internet and try again."
+    else if (error.category === 'empty-transcript') overlayMessage = "Voca didn't hear anything"
   }
   logPtt('operation-failed', {
     sessionId, operation,
@@ -756,7 +729,7 @@ function showOperationFailure(
   scheduleOverlayHide(sessionId, ERROR_DISPLAY_MS)
 }
 
-async function captureRecordingContext(mode: ProcessingMode, timing: PipelineTiming): Promise<GeminiProcessingContext> {
+async function captureRecordingContext(mode: ProcessingMode, timing: PipelineTiming): Promise<ProcessingContext> {
   // Both begin during recording. Clipboard capture never changes app focus;
   // it need not wait for the two lsappinfo subprocesses to finish.
   const context = await captureContextForMode(mode,
@@ -788,6 +761,7 @@ function setListening(next: boolean, source: string): void {
     recordingHasExternalTarget = BrowserWindow.getFocusedWindow() === null
     recordingReleasedAtMs = 0
     recordingContextPromise = captureRecordingContext(recordingProcessingMode, recordingTiming)
+    notchPanel.close()
     destroyOverlayPanel('superseded by new recording')
     setOverlay('listening')
     createOverlayForSession(recordingSessionId)
@@ -889,6 +863,8 @@ function onSystemResume(): void {
   systemSleeping = false
   logPtt('system resume', { shortcut: formatHotkey(hotkey) })
   hotkeyService?.systemResume()
+  void notchPanel.refresh()
+  checkForUpdate()
 }
 
 function stopListening(source: string): void {
@@ -914,6 +890,15 @@ function discardRecording(sessionId: number): void {
   logPtt('recording discarded before audio was captured', { sessionId })
   clearRecordingDeliveryTimer()
   setOverlay('hidden')
+}
+
+/** Nothing was said: write nothing. An accidental tap closes without a message. */
+function finishWithoutWords(payload: RecordingPayload): void {
+  if (payload.sessionId !== recordingSessionId || listening) return
+  logPtt('no speech heard', { sessionId: payload.sessionId })
+  if (payload.durationMs < ACCIDENTAL_TAP_MS) return setOverlay('hidden')
+  setOverlay('error', "Voca didn't hear anything")
+  scheduleOverlayHide(payload.sessionId, NOTHING_HEARD_MS)
 }
 
 function isRecordingPayload(value: unknown): value is RecordingPayload {
@@ -962,55 +947,59 @@ async function transcribeRecording(payload: RecordingPayload): Promise<void> {
     sessionId: payload.sessionId, durationMs: Math.round(payload.durationMs), bytes: audio.byteLength
   })
 
+  if (payload.voice === 'none') {
+    finishWithoutWords(payload)
+    return
+  }
+
   setOverlay('transcribing')
 
   try {
     const transcriptionStartedAtMs = performance.now()
-    const rawTranscript = await timing.measure('groq-total', () => transcriptionService.transcribe({
+    const rawTranscript = await timing.measure('groq-total', () => transcribeWithBackup(transcriptionService, {
       audio,
       mimeType: payload.mimeType,
       vocabulary,
       onTiming: app.isPackaged ? undefined : (stage, durationMs) =>
         logPtt('latency', { sessionId: payload.sessionId, mode, stage: `groq-${stage}`, durationMs })
-    }))
+    }, isCurrent))
     const transcriptionLatencyMs = performance.now() - transcriptionStartedAtMs
 
     if (payload.sessionId !== recordingSessionId || listening) return
 
     logPtt('transcription completed', { sessionId: payload.sessionId })
 
+    if (isPhantom(rawTranscript, payload.voice ?? 'unknown', vocabulary)) {
+      finishWithoutWords(payload)
+      return
+    }
+
     let finalOutput = rawTranscript
     let processingLatencyMs = 0
-    let usedGemini = false
+    let cleaned = true
     if (mode !== 'raw') {
       setOverlay('processing')
-      try {
-        const processingContext: GeminiProcessingContext =
-          mode === 'dev-prompt'
-            ? { ...(await timing.measure('context-wait-after-groq', () => contextPromise)), vocabulary }
-            : { vocabulary }
+      // Losing the extra context must not lose the dictation.
+      const context: ProcessingContext = mode === 'dev-prompt'
+        ? await timing.measure('context-wait-after-groq', () => contextPromise.catch(() => ({})))
+        : {}
+      if (!isCurrent()) return
 
-        if (payload.sessionId !== recordingSessionId || listening) return
-
-        const processingStartedAtMs = performance.now()
-        finalOutput = await timing.measure('gemini-total', () => geminiProcessingService.process(
-          rawTranscript,
-          mode,
-          processingContext,
-          app.isPackaged ? undefined : (stage, durationMs) =>
-            logPtt('latency', { sessionId: payload.sessionId, mode, stage: `gemini-${stage}`, durationMs })
-        ))
-        processingLatencyMs = performance.now() - processingStartedAtMs
-        usedGemini = true
-      } catch (error) {
-        showOperationFailure(payload.sessionId, error, 'Processing failed', 'processing')
-        return
-      }
+      const processingStartedAtMs = performance.now()
+      const result = await timing.measure('cleanup-total', () => cleanupPipeline.run(
+        rawTranscript, mode, { ...context, vocabulary }, isCurrent,
+        app.isPackaged ? undefined : (stage, durationMs) =>
+          logPtt('latency', { sessionId: payload.sessionId, mode, stage: `cleanup-${stage}`, durationMs })
+      ))
+      finalOutput = result.text
+      cleaned = result.cleaned
+      processingLatencyMs = performance.now() - processingStartedAtMs
     }
 
     if (payload.sessionId !== recordingSessionId || listening) return
 
     timing.mark('final-output')
+    recentDictations = [finalOutput, ...recentDictations].slice(0, MAX_RECENT_DICTATIONS)
     timing.span('release-to-final-output', 'release', 'final-output')
     const recordingMetrics = {
       recordingDurationMs: payload.durationMs,
@@ -1018,7 +1007,7 @@ async function transcribeRecording(payload: RecordingPayload): Promise<void> {
       processingLatencyMs,
       totalLatencyMs: performance.now() - releaseStartedAtMs,
       wordCount: countWords(finalOutput),
-      usedGemini
+      usedCleanup: mode !== 'raw' && cleaned
     }
 
     if (lastMetricsSessionId !== payload.sessionId) {
@@ -1026,6 +1015,14 @@ async function transcribeRecording(payload: RecordingPayload): Promise<void> {
       aggregateMetrics = addRecordingMetrics(aggregateMetrics, recordingMetrics)
       // Persist after dispatch/copy, not on the latency-critical pre-paste path.
       if (!app.isPackaged) logRecordingMetrics(recordingMetrics, payload.sessionId)
+    }
+
+    if (!onboardingComplete) {
+      // The setup window shows the result itself; leave the clipboard alone.
+      setOverlay('pasted', 'Pasted')
+      scheduleOverlayHide(payload.sessionId, 1_400)
+      saveSettings()
+      return
     }
 
     setOverlay('transcript', finalOutput)
@@ -1045,11 +1042,9 @@ async function transcribeRecording(payload: RecordingPayload): Promise<void> {
           timing.span('text-insertion', 'insertion-start', 'paste-dispatched')
           timing.span('release-to-paste-dispatch', 'release', 'paste-dispatched')
           if (!isCurrent()) return
-          if (overlayStyle === 'minimal') setOverlay('hidden')
-          else {
-            setOverlay('pasted', 'Pasted')
-            scheduleOverlayHide(payload.sessionId, 1_400)
-          }
+          if (cleaned) setOverlay('pasted', 'Pasted')
+          else setOverlay('copied', "Pasted exactly as you said it\n\nVoca couldn't tidy it up this time.")
+          scheduleOverlayHide(payload.sessionId, cleaned ? 1_400 : ERROR_DISPLAY_MS)
           setImmediate(() => saveSettings())
         }
       }
@@ -1078,8 +1073,8 @@ async function transcribeRecording(payload: RecordingPayload): Promise<void> {
 
     const copiedMessage =
       insertionResult.status === 'copied'
-        ? `Copied — paste manually\n\n${finalOutput}`
-        : `Copy failed — final text:\n\n${finalOutput}`
+        ? `Copied. Press ⌘V to paste\n\n${finalOutput}`
+        : `Couldn't copy your text\n\n${finalOutput}`
     setOverlay('copied', copiedMessage)
     const displayTimeMs = Math.min(15_000, Math.max(7_000, finalOutput.length * 40))
     scheduleOverlayHide(payload.sessionId, displayTimeMs)
@@ -1164,8 +1159,48 @@ function installIpcHandlers(): void {
     }
   )
   ipcMain.handle(IPC.toggleListening, () => toggleListening('settings'))
+  ipcMain.on(IPC.audioLevel, (event, level: unknown) => {
+    if (!isSettingsSender(event.sender.id) || !listening || typeof level !== 'number' || !Number.isFinite(level)) return
+    if (overlayRendererReady && overlayWindow && !overlayWindow.isDestroyed()) {
+      overlayWindow.webContents.send(IPC.audioLevel, Math.min(1, Math.max(0, level)))
+    }
+  })
+  ipcMain.handle(IPC.setSoundsEnabled, (event, enabled: unknown) => {
+    if (!isSettingsSender(event.sender.id) || typeof enabled !== 'boolean') return
+    soundsEnabled = enabled
+    saveSettings()
+    broadcastState()
+  })
+  ipcMain.handle(IPC.setOpenAtLogin, (event, enabled: unknown) => {
+    if (!isSettingsSender(event.sender.id) || typeof enabled !== 'boolean') return
+    if (app.isPackaged) app.setLoginItemSettings({ openAtLogin: enabled })
+    refreshLoginItem()
+    broadcastState()
+  })
+  ipcMain.handle(IPC.openDownloadPage, async (event) => {
+    if (!isSettingsSender(event.sender.id) && !notchPanel.isPanelSender(event.sender.id)) return
+    notchPanel.close()
+    await shell.openExternal(DOWNLOAD_PAGE_URL)
+  })
+  ipcMain.handle(IPC.copyRecent, (event, index: unknown) => {
+    if (!notchPanel.isPanelSender(event.sender.id) || !Number.isInteger(index)) return false
+    const text = recentDictations[index as number]
+    if (!text) return false
+    clipboard.writeText(text)
+    return true
+  })
+  ipcMain.handle(IPC.openSettings, (event) => {
+    if (!notchPanel.isPanelSender(event.sender.id)) return
+    notchPanel.close()
+    dropSettingsFromNotch()
+  })
+  ipcMain.handle(IPC.quitApp, (event) => {
+    if (!notchPanel.isPanelSender(event.sender.id)) return
+    quitting = true
+    app.quit()
+  })
   ipcMain.handle(IPC.setProcessingMode, (event, mode: unknown) => {
-    if (!isSettingsSender(event.sender.id)) return
+    if (!isSettingsSender(event.sender.id) && !notchPanel.isPanelSender(event.sender.id)) return
     if (mode !== 'raw' && mode !== 'clean' && mode !== 'dev-prompt') return
     setProcessingMode(mode)
   })
@@ -1272,8 +1307,9 @@ function installIpcHandlers(): void {
   })
   ipcMain.handle(IPC.completeOnboarding, (event) => {
     if (!isSettingsSender(event.sender.id)) return false
-    if (!providerCredentialsService?.hasAllRequiredKeys()) return false
+    if (!providerCredentialsService?.hasRequiredKeys()) return false
     onboardingComplete = true
+    recentDictations = []
     saveSettings()
     broadcastState()
     return true
@@ -1295,7 +1331,7 @@ function installIpcHandlers(): void {
   ipcMain.on(IPC.recordingError, (event, payload: RecordingErrorPayload) => {
     if (event.sender.id !== settingsWindow?.webContents.id) return
     if (!payload || payload.sessionId !== recordingSessionId) return
-    showOperationFailure(payload.sessionId, new Error(payload.message), 'Transcription failed', 'recording')
+    showOperationFailure(payload.sessionId, new Error(payload.message), "Couldn't record that", 'recording')
   })
   ipcMain.on(IPC.discardRecording, (event, sessionId: unknown) => {
     if (!isSettingsSender(event.sender.id) || !Number.isInteger(sessionId)) return
@@ -1346,6 +1382,7 @@ void app.whenReady().then(async () => {
   processingMode = savedSettings.processingMode
   autoPaste = savedSettings.autoPaste
   overlayStyle = savedSettings.overlayStyle
+  soundsEnabled = savedSettings.soundsEnabled
   developerVocabulary = savedSettings.developerVocabulary
   aggregateMetrics = savedSettings.aggregateMetrics
   hotkey = savedSettings.hotkey
@@ -1353,7 +1390,7 @@ void app.whenReady().then(async () => {
   onboardingComplete = savedSettings.onboardingComplete
   if (!savedSettings.onboardingStateWasPresent) {
     // Existing development installs with both .env keys stay configured after this migration.
-    onboardingComplete = providerCredentialsService.hasAllRequiredKeys()
+    onboardingComplete = providerCredentialsService.hasRequiredKeys()
   }
   // Persist the default/custom marker so future migrations preserve explicit choices.
   saveSettings()
@@ -1364,11 +1401,13 @@ void app.whenReady().then(async () => {
 
   settingsWindow = createSettingsWindow()
   settingsWindow.once('ready-to-show', () => {
-    if (!onboardingComplete) showSettings()
+    // Voca has no Dock or menu bar icon, so opening it by hand must show something.
+    if (!onboardingComplete || !app.getLoginItemSettings().wasOpenedAtLogin) showSettings()
+    else checkForUpdate()
   })
   // The user is often returning from System Settings.
   settingsWindow.on('focus', () => refreshPermissions(true))
-  tray = createTray()
+  void notchPanel.start()
   installIpcHandlers()
   configureMediaPermissions()
 
@@ -1424,8 +1463,13 @@ app.on('before-quit', () => {
   clearRecordingDeliveryTimer()
   clearOverlayHideTimer()
   destroyOverlayPanel('app quit')
+  cancelKey.update(false, hotkey)
+  notchPanel.stop()
   hotkeyService?.stop()
 })
 
-// Keep the menu-bar app alive when the settings window is hidden.
+// Opening Voca again while it runs is another way back to Settings.
+app.on('activate', () => { if (settingsWindow && !settingsWindow.isVisible()) showSettings() })
+
+// Keep Voca running when the settings window is hidden.
 app.on('window-all-closed', () => {})

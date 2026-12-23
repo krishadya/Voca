@@ -6,7 +6,7 @@ export interface RecordingMetrics {
   processingLatencyMs: number
   totalLatencyMs: number
   wordCount: number
-  usedGemini: boolean
+  usedCleanup: boolean
 }
 
 export const EMPTY_AGGREGATE_METRICS: AggregateMetrics = {
@@ -57,7 +57,7 @@ export function addRecordingMetrics(
       aggregate.cumulativeTranscriptionLatencyMs + recording.transcriptionLatencyMs,
     cumulativeProcessingLatencyMs:
       aggregate.cumulativeProcessingLatencyMs + recording.processingLatencyMs,
-    processingSampleCount: aggregate.processingSampleCount + (recording.usedGemini ? 1 : 0),
+    processingSampleCount: aggregate.processingSampleCount + (recording.usedCleanup ? 1 : 0),
     cumulativeTotalLatencyMs: aggregate.cumulativeTotalLatencyMs + recording.totalLatencyMs
   }
 }
@@ -86,7 +86,7 @@ export function countWords(text: string): number {
 }
 
 export function logRecordingMetrics(metrics: RecordingMetrics, sessionId?: number): void {
-  const processing = metrics.usedGemini
+  const processing = metrics.usedCleanup
     ? `${Math.round(metrics.processingLatencyMs)}ms`
     : 'n/a (Raw)'
 

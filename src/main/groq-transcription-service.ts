@@ -6,12 +6,16 @@ import type { RequestTiming } from './request-timing'
 
 const TRANSCRIPTIONS_ENDPOINT = 'https://api.groq.com/openai/v1/audio/transcriptions'
 const MODEL = 'whisper-large-v3-turbo'
+/** Groq limits each model separately, so this one still works when the first is used up. */
+const BACKUP_MODEL = 'whisper-large-v3'
+const RETRY_DELAY_MS = 300
 const REQUEST_TIMEOUT_MS = 60_000
 
 interface TranscriptionInput {
   audio: Buffer
   mimeType: string
   vocabulary?: readonly string[]
+  model?: string
   onTiming?: RequestTiming
 }
 
@@ -41,7 +45,7 @@ function extensionForMimeType(mimeType: string): string {
 export class GroqTranscriptionService {
   constructor(private readonly getApiKey: () => string | undefined) {}
 
-  async transcribe({ audio, mimeType, vocabulary = [], onTiming }: TranscriptionInput): Promise<string> {
+  async transcribe({ audio, mimeType, vocabulary = [], model = MODEL, onTiming }: TranscriptionInput): Promise<string> {
     const preparedAt = performance.now()
     if (audio.byteLength === 0) throw new TranscriptionError('empty-audio')
     const apiKey = this.getApiKey()
@@ -51,7 +55,7 @@ export class GroqTranscriptionService {
     const audioBlob = new Blob([audioBytes], { type: mimeType })
     const form = new FormData()
     form.append('file', audioBlob, `voca-recording.${extensionForMimeType(mimeType)}`)
-    form.append('model', MODEL)
+    form.append('model', model)
     form.append('language', 'en')
     form.append('temperature', '0')
     form.append('response_format', 'json')
@@ -83,5 +87,22 @@ export class GroqTranscriptionService {
     }
 
     return result.text.trim()
+  }
+}
+
+/** One more try after a used-up limit, dropped connection or outage, so the words survive. */
+export async function transcribeWithBackup(
+  service: Pick<GroqTranscriptionService, 'transcribe'>,
+  input: TranscriptionInput,
+  isCurrent: () => boolean = () => true
+): Promise<string> {
+  try {
+    return await service.transcribe(input)
+  } catch (error) {
+    if (!(error instanceof TranscriptionError) || !isCurrent()) throw error
+    if (error.status === 429) return service.transcribe({ ...input, model: BACKUP_MODEL })
+    if (error.category !== 'network' && (error.status ?? 0) < 500) throw error
+    await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS))
+    return service.transcribe({ ...input, model: BACKUP_MODEL })
   }
 }

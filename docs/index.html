@@ -2,379 +2,217 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Voca — Voice to intent, instantly.</title>
-    <meta
-      name="description"
-      content="Voca is a macOS voice-to-intent utility that turns natural speech into clean text and context-aware developer prompts."
-    >
+    <meta name="description" content="Hold two keys, talk, and clean text appears wherever you're typing. Voca is a free, open-source Mac app that lives in your notch.">
     <meta name="theme-color" content="#0d0d0e">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Voca — Voice to intent, instantly.">
-    <meta
-      property="og:description"
-      content="Turn natural speech into clean text and context-aware developer prompts, then insert the result into the app already in focus."
-    >
+    <meta property="og:description" content="Hold two keys, talk, and clean text appears wherever you're typing. Free for Mac.">
     <meta property="og:url" content="https://krishadya.github.io/Voca/">
-    <meta property="og:image" content="https://krishadya.github.io/Voca/assets/voca-hero.png">
+    <meta property="og:image" content="https://krishadya.github.io/Voca/assets/voca-social.png">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" type="image/png" href="assets/voca-icon.png">
     <link rel="apple-touch-icon" href="assets/voca-icon.png">
     <link rel="stylesheet" href="styles.css">
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="skip" href="#main">Skip to content</a>
 
-    <header class="site-header">
-      <nav class="nav shell" aria-label="Primary navigation">
-        <a class="brand" href="#top" aria-label="Voca home">
-          <img src="assets/voca-icon.png" width="44" height="44" alt="">
-          <span>Voca</span>
-        </a>
-        <div class="nav-links">
-          <a class="nav-secondary" href="#demo">Demo</a>
-          <a class="nav-secondary" href="#features">Features</a>
-          <a class="nav-secondary" href="#how-it-works">How it works</a>
-          <a class="nav-secondary" href="#privacy">Privacy</a>
-          <a href="https://github.com/krishadya/Voca">GitHub</a>
-          <a class="nav-download" href="https://github.com/krishadya/Voca/releases/latest">Download</a>
-        </div>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe0a0"/><stop offset=".5" stop-color="#e8bc68"/><stop offset="1" stop-color="#c08a36"/></linearGradient>
+        <linearGradient id="folder" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#66c9f9"/><stop offset=".7" stop-color="#7fd6ff"/><stop offset="1" stop-color="#5dbbe9"/></linearGradient>
+        <symbol id="vo" viewBox="10 4 80 112">
+          <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 50L50 99L81 50" stroke="url(#gold)" stroke-width="8.5"/>
+            <path d="M50 99V109M35 111H65" stroke="#c9943f" stroke-width="7"/>
+          </g>
+          <rect x="28" y="8" width="44" height="68" rx="22" fill="url(#gold)"/>
+          <path d="M41 17.5H59M38 24.5H62M38 66.5H62" stroke="#a87527" stroke-width="2.6" stroke-linecap="round"/>
+          <rect x="32" y="31" width="36" height="28" rx="13" fill="#151416"/>
+        </symbol>
+        <symbol id="eyes" viewBox="10 4 80 112"><g fill="#fff3d6"><rect x="39.5" y="39" width="6.4" height="11" rx="3.2"/><rect x="54.1" y="39" width="6.4" height="11" rx="3.2"/></g></symbol>
+        <symbol id="smile" viewBox="10 4 80 112"><path d="M38 47q4.5-7 9 0M53 47q4.5-7 9 0" fill="none" stroke="#fff3d6" stroke-width="3.4" stroke-linecap="round"/></symbol>
+      </defs>
+    </svg>
+
+    <header class="bar"><div class="nav">
+      <a class="brand" href="#top"><img src="assets/voca-icon.png" width="36" height="36" alt=""><span>Voca</span></a>
+      <nav aria-label="Main">
+        <a href="#video">Demo</a>
+        <a href="#setup">Setup</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#questions">Questions</a>
+        <a href="https://github.com/krishadya/Voca">GitHub</a>
       </nav>
-    </header>
+    <div class="page-notch">
+      <div class="pn-top"><svg class="vo follow" aria-hidden="true"><use href="#vo"/><use class="eyes" href="#eyes"/></svg><b id="pn-say">Hi, I'm Vo</b></div>
+      <div class="pn-body"><p id="pn-hint" aria-live="polite">Which Mac do you have?</p><div class="pn-pick"><i class="thumb"></i><a data-pick data-download href="https://github.com/krishadya/Voca/releases/download/v0.2.0/Voca-0.2.0-arm64.dmg">Apple Silicon</a><a data-pick data-download href="https://github.com/krishadya/Voca/releases/download/v0.2.0/Voca-0.2.0-x64.dmg">Intel</a></div></div>
+    </div>
+    </div></header>
 
     <main id="main">
-      <section class="hero section" id="top">
-        <div class="hero-grid shell">
-          <div class="hero-copy">
-            <div class="eyebrow">
-              <img src="assets/voca-icon.png" width="50" height="50" alt="Voca app icon">
-              <span>macOS voice-to-intent for developers</span>
+      <section class="hero" id="top" data-say="Hi, I'm Vo">
+        <h1>Say it. Voca types it.</h1>
+        <p class="lede">Hold two keys, talk normally, and clean text appears wherever you're typing. Free for Mac.</p>
+        <div class="downloads">
+          <a class="download" data-download href="https://github.com/krishadya/Voca/releases/download/v0.2.0/Voca-0.2.0-arm64.dmg"><b>Download for Apple Silicon</b><span>M1 and newer</span></a>
+          <a class="download second" data-download href="https://github.com/krishadya/Voca/releases/download/v0.2.0/Voca-0.2.0-x64.dmg"><b>Download for Intel</b><span>Most Macs from before late 2020</span></a>
+        </div>
+        <p class="small">Version 0.2.0 for macOS 13 or later. <a href="#which">Not sure which Mac you have?</a></p>
+        <p class="phone-note">Voca runs on a Mac, so open this page there to download it.</p>
+
+        <div class="stage">
+        <svg class="vo host follow" aria-hidden="true"><use href="#vo"/><use class="eyes" href="#eyes"/><use class="smile" href="#smile"/></svg>
+        <figure class="mac" id="demo" data-phase="done" aria-label="Demo: holding Fn and Control, talking, and Voca typing the text into a notes app">
+          <div class="lid"><div class="screen">
+            <div class="menubar" aria-hidden="true"><span><b>Notes</b> File&ensp;Edit&ensp;View</span><span>9:41</span></div>
+            <div class="island" aria-hidden="true">
+              <svg class="vo"><use href="#vo"/><use class="eyes" href="#eyes"/><use class="smile" href="#smile"/></svg>
+              <span class="right"><span class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="dots"><i></i><i></i><i></i></span><svg class="tick" viewBox="0 0 24 24"><path d="M5 13l5 5L20 7"/></svg></span>
             </div>
-            <h1>Voice to intent,<br><span>instantly.</span></h1>
-            <p class="hero-lede">
-              Speak naturally. Voca turns your voice into clean text or context-aware developer
-              prompts and inserts the result directly into the app you're already using.
-            </p>
-            <div class="hero-actions" aria-label="Download and project links">
-              <a class="button button-primary" href="https://github.com/krishadya/Voca/releases/latest">
-                Download Voca
-                <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 3v10m0 0 4-4m-4 4L6 9M4 16h12"/></svg>
-              </a>
-              <a class="button button-secondary" href="https://github.com/krishadya/Voca">
-                View on GitHub
-              </a>
-              <a
-                class="button button-secondary"
-                href="https://youtu.be/BrCJY8J4uFc"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Watch Demo
-              </a>
-            </div>
-            <p class="release-meta">macOS 13+ <span>·</span> Apple Silicon + Intel <span>·</span> v0.1.5</p>
-            <p class="install-link"><a href="#install">Opening Voca for the first time? See the 3 steps</a></p>
+            <div class="note"><small>Notes</small><p id="written">Can we move the meeting to Friday?</p></div>
+            <p class="speech" id="spoken" aria-hidden="true"></p>
+          </div></div>
+          <div class="base" aria-hidden="true">
+            <div class="deck"><div class="keys"><div><i style="flex-grow:1.5"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i style="flex-grow:1.5"></i></div><div><i style="flex-grow:1.5"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><i style="flex-grow:1.8"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i style="flex-grow:1.8"></i></div><div><i style="flex-grow:2.35"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i style="flex-grow:2.35"></i></div><div><i class="lit"></i><i class="lit"></i><i></i><i style="flex-grow:1.25"></i><i style="flex-grow:5.4"></i><i style="flex-grow:1.25"></i><i></i><i></i><i></i><i></i></div></div><div class="pad"></div></div>
+            <div class="edge"></div>
+            <p class="hold"><kbd class="mk fn"><b>fn</b><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5.5 5-5.5 13 0 18M12 3c5.5 5 5.5 13 0 18"/></svg></kbd><kbd class="mk ctl"><b><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></b><span>control</span></kbd><span id="holding">Hold and talk</span></p>
           </div>
-
-          <figure class="hero-media media-frame">
-            <img
-              src="assets/voca-hero.png"
-              width="1750"
-              height="1356"
-              alt="Voca settings showing push-to-talk, modes, automatic paste, and overlay controls"
-            >
-          </figure>
+        </figure>
+        </div>
+        <div class="modes" role="group" aria-label="What Voca writes">
+          <button type="button" data-mode="raw" aria-pressed="false"><b>Raw</b><span>Exactly what you said</span></button>
+          <button type="button" data-mode="clean" aria-pressed="true"><b>Clean</b><span>Tidied up, same meaning</span></button>
+          <button type="button" data-mode="dev" aria-pressed="false"><b>Dev Prompt</b><span>A clear task for your coding agent</span></button>
         </div>
       </section>
 
-      <section class="section demo-section" id="demo" aria-labelledby="demo-title">
-        <div class="shell">
-          <div class="section-heading centered demo-heading">
-            <p class="section-kicker">Product demo</p>
-            <h2 id="demo-title">See Voca in action</h2>
-            <p>
-              See how Voca turns natural speech into clean text and context-aware developer prompts
-              without interrupting your workflow.
-            </p>
-          </div>
-          <div class="media-frame demo-frame">
-            <iframe
-              src="https://www.youtube.com/embed/BrCJY8J4uFc"
-              title="Voca product demo"
-              loading="lazy"
-              referrerpolicy="strict-origin-when-cross-origin"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowfullscreen
-            ></iframe>
-          </div>
+      <section class="video" id="video" data-say="Watch me work">
+        <div class="wrap">
+          <h2>See it on a real Mac</h2>
+          <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/BrCJY8J4uFc" title="Voca demo video" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
         </div>
       </section>
 
-      <section class="proposition section-compact" aria-labelledby="proposition-title">
-        <div class="narrow centered">
-          <p class="section-kicker">Built beyond basic dictation</p>
-          <h2 id="proposition-title">Dictation captures words. <span>Voca captures intent.</span></h2>
-          <p>
-            Use Raw mode for direct transcription, Clean mode for polished writing, or Dev Prompt
-            mode to turn natural speech and surrounding context into a focused instruction for your
-            coding agent.
-          </p>
+      <section class="speed" data-say="That was quick">
+        <div class="wrap">
+          <p class="big-number"><span id="count">0.7</span><small>seconds</small></p>
+          <div><h2>Blink and it's typed</h2><p>That's the average time from letting go of the keys to finished text. It comes from 36 short dictations on a MacBook Air with M2, and yours will depend on your internet and how long you talk.</p></div>
         </div>
       </section>
 
-      <section class="section" id="modes" aria-labelledby="modes-title">
-        <div class="shell">
-          <div class="section-heading">
-            <p class="section-kicker">Three focused modes</p>
-            <h2 id="modes-title">Choose how your voice becomes text.</h2>
-          </div>
-          <div class="mode-grid">
-            <article class="mode-card">
-              <div class="mode-number">01</div>
-              <p class="mode-label">Raw</p>
-              <h3>Your speech, transcribed as-is.</h3>
-              <p>Direct transcription from Groq Whisper, without rewriting your words.</p>
-            </article>
-            <article class="mode-card">
-              <div class="mode-number">02</div>
-              <p class="mode-label">Clean</p>
-              <h3>Natural speech, cleaned up.</h3>
-              <p>Gemini removes filler and repetition while preserving your meaning.</p>
-            </article>
-            <article class="mode-card mode-card-featured">
-              <div class="mode-number">03</div>
-              <p class="mode-label">Dev Prompt</p>
-              <h3>Turn what you mean into what your coding agent needs.</h3>
-              <p>Spoken intent, active-app context, and selected text become one structured prompt.</p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section class="section section-elevated" id="features" aria-labelledby="features-title">
-        <div class="shell">
-          <div class="section-heading heading-row">
-            <div>
-              <p class="section-kicker">Designed for the way developers work</p>
-              <h2 id="features-title">Useful context. Minimal interruption.</h2>
-            </div>
-            <p>Voca stays in the menu bar, listens only when asked, and returns the result where you need it.</p>
-          </div>
-          <div class="feature-grid">
-            <article class="feature-card">
-              <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 7H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-3M16 5h5v5M10 14 21 3"/></svg></span>
-              <h3>Context-aware prompts</h3>
-              <p>Uses active-app and selected-text context when it helps clarify your request.</p>
-            </article>
-            <article class="feature-card">
-              <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M8 7v10M4 10v4M16 7v10M20 10v4"/></svg></span>
-              <h3>Push-to-talk</h3>
-              <p>Hold Fn + Control and speak naturally from any application. F8 and custom shortcuts are also available.</p>
-            </article>
-            <article class="feature-card">
-              <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m14 4 6 6-6 6M20 10H8a4 4 0 0 0-4 4v6"/></svg></span>
-              <h3>Automatic insertion</h3>
-              <p>Pastes the final result directly into the application already in focus.</p>
-            </article>
-            <article class="feature-card">
-              <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5A3.5 3.5 0 0 1 7.5 2H11v18H7.5A3.5 3.5 0 0 0 4 23.5ZM20 5.5A3.5 3.5 0 0 0 16.5 2H13v18h3.5a3.5 3.5 0 0 1 3.5 3.5Z"/></svg></span>
-              <h3>Developer vocabulary</h3>
-              <p>Teach Voca technical names, tools, libraries, and exact casing.</p>
-            </article>
-            <article class="feature-card">
-              <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 18V9m4 9V5m4 13V8m4 10V3m4 15v-7"/></svg></span>
-              <h3>Minimal or Detailed</h3>
-              <p>Choose a quiet voice indicator or a more informative processing overlay.</p>
-            </article>
-            <article class="feature-card">
-              <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg></span>
-              <h3>Local-first settings</h3>
-              <p>Credentials and preferences stay on your Mac. No Voca account or backend.</p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section class="section showcase" id="dev-prompt" aria-labelledby="showcase-title">
-        <div class="shell">
-          <div class="showcase-copy">
-            <p class="section-kicker">Dev Prompt</p>
-            <h2 id="showcase-title">Speak the change. Keep the context.</h2>
-            <p>
-              In Dev Prompt mode, Voca combines your spoken request with the active application and
-              selected text when relevant, then turns it into a concise prompt ready for your coding workflow.
-            </p>
-          </div>
-          <figure class="media-frame showcase-media">
-            <img
-              src="assets/voca-dev-prompt.png"
-              width="3840"
-              height="2402"
-              loading="lazy"
-              alt="Voca Dev Prompt mode used alongside a developer editor and coding agent"
-            >
-          </figure>
-        </div>
-      </section>
-
-      <section class="section section-elevated" aria-label="Vocabulary and local statistics">
-        <div class="shell split-showcase">
-          <article>
-            <figure class="media-frame compact-media">
-              <img
-                src="assets/voca-vocabulary.png"
-                width="1750"
-                height="1351"
-                loading="lazy"
-                alt="Voca Developer Vocabulary settings with saved technical terms"
-              >
-            </figure>
-            <p class="section-kicker">Recognition that speaks your language</p>
-            <h2>Developer Vocabulary</h2>
-            <p>Add technical names and exact casing so transcription better reflects the tools and terminology you actually use.</p>
-          </article>
-          <article>
-            <figure class="media-frame compact-media">
-              <img
-                src="assets/voca-stats.png"
-                width="1760"
-                height="1356"
-                loading="lazy"
-                alt="Voca local statistics showing aggregate dictation and latency metrics"
-              >
-            </figure>
-            <p class="section-kicker">Measure without a history trail</p>
-            <h2>Local Stats</h2>
-            <p>Track aggregate dictation counts, word totals, and latency without storing transcript history.</p>
-          </article>
-        </div>
-      </section>
-
-      <section class="section" id="how-it-works" aria-labelledby="workflow-title">
-        <div class="shell">
-          <div class="section-heading centered">
-            <p class="section-kicker">From voice to active application</p>
-            <h2 id="workflow-title">One shortcut. One continuous flow.</h2>
-          </div>
-          <ol class="workflow" aria-label="Voca processing flow">
-            <li><span>01</span><strong>Voice</strong></li>
-            <li><span>02</span><strong>Transcription</strong></li>
-            <li><span>03</span><strong>Context</strong></li>
-            <li><span>04</span><strong>Intent</strong></li>
-            <li><span>05</span><strong>Active App</strong></li>
-          </ol>
-          <p class="workflow-note">
-            Raw mode stops after transcription. Clean and Dev Prompt use Gemini. Dev Prompt can also
-            include selected-text and active-app context.
-          </p>
-        </div>
-      </section>
-
-      <section class="section privacy" id="privacy" aria-labelledby="privacy-title">
-        <div class="shell privacy-grid">
+      <section class="notch" id="notch" data-say="That's my spot">
+        <div class="wrap two">
           <div>
-            <p class="section-kicker">Privacy &amp; security</p>
-            <h2 id="privacy-title">Built to stay out of your way — and out of your data.</h2>
-            <p class="privacy-lede">Voca stores what it needs locally and does not build a transcript history around your work.</p>
+            <h2>There when you need it. Gone when you don't.</h2>
+            <p>Voca lives in your Mac's notch, and most of the time it looks like nothing is there. Rest your mouse on it to switch modes, copy your last three dictations, or open settings.</p>
+            <p>No notch? You get a small pill at the top of the screen instead.</p>
           </div>
-          <div>
-            <ul class="check-list">
-              <li>API keys are encrypted locally using Electron safeStorage.</li>
-              <li>Audio is processed in memory and is not saved by Voca.</li>
-              <li>Transcript content is not persisted.</li>
-              <li>Only aggregate usage and latency metrics are stored locally.</li>
-              <li>Voca has no accounts, analytics backend, or transcript database.</li>
-            </ul>
-            <p class="provider-note">
-              Audio, text, and relevant context are sent to the configured Groq and Gemini APIs when
-              required and are subject to those providers' policies.
-            </p>
+          <div class="peek live" role="img" aria-label="A mouse pointer rests on the notch and the Voca panel opens with modes, recent dictations and settings">
+            <div class="panel"><div class="panel-in">
+              <div class="panel-top"><svg class="vo"><use href="#vo"/><use href="#eyes"/></svg><b>Fn + Control</b></div>
+              <div class="segments"><span>Raw</span><span class="on">Clean</span><span>Dev Prompt</span></div>
+              <ul><li><span>Can we move the meeting to Friday?</span><i class="copy"></i></li><li><span>Thanks, that works for me.</span><i>Copy</i></li><li><span>Book seven movie tickets.</span><i>Copy</i></li></ul>
+              <div class="panel-end"><span>Quit Voca</span><i>Settings</i></div>
+            </div></div>
+            <svg class="pointer" viewBox="0 0 24 24"><path d="M5 2l14 12-6.4.8 3.6 6.8-3 1.5-3.5-6.9L5 20.5z"/></svg>
           </div>
         </div>
       </section>
 
-      <section class="section final-cta" id="download" aria-labelledby="download-title">
-        <div class="shell final-cta-card">
-          <img src="assets/voca-icon.png" width="74" height="74" alt="">
-          <p class="section-kicker">Voca for macOS</p>
-          <h2 id="download-title">Stop typing every thought.</h2>
-          <p>Hold a shortcut. Say what you mean. Keep building.</p>
-          <div class="hero-actions centered-actions">
-            <a class="button button-primary" href="https://github.com/krishadya/Voca/releases/latest">Download Voca v0.1.5</a>
-            <a class="button button-secondary" href="https://github.com/krishadya/Voca">View source</a>
+      <section class="does" data-say="I keep up">
+        <div class="wrap">
+          <h2>It keeps up with how you really talk</h2>
+          <div class="facts">
+            <article class="live fix"><p class="said">Book <s>six tickets, sorry,</s> <u>seven tickets</u></p><h3>Changes of mind</h3><p>Correct yourself out loud and Voca keeps only the final version.</p></article>
+            <article class="live swap"><p class="said"><span class="from">super base</span><span class="to">Supabase</span></p><h3>Your words, spelled right</h3><p>Add names and terms once and Voca uses your spelling.</p></article>
+            <article class="live never"><p class="said"><kbd class="mk esc"><span>esc</span></kbd><span>wait, that's not what I…</span></p><h3>Never mind</h3><p>Press Esc while you talk or while Voca is working. Nothing gets typed.</p></article>
+            <article class="live pick"><p class="said"><mark>submitForm()</mark> <span>“make this async”</span></p><h3>Knows what “this” means</h3><p>In Dev Prompt, Voca can use the text you selected to write a clearer task.</p></article>
           </div>
-          <p class="requirements">Requires macOS 13 or later on Apple Silicon or Intel. Groq and Gemini API keys required.</p>
-          <p class="install-link"><a href="#install">Opening Voca for the first time? See the 3 steps</a></p>
         </div>
       </section>
 
-      <section class="section install" id="install" aria-labelledby="install-title">
-        <div class="shell">
-          <div class="section-heading centered install-heading">
-            <p class="section-kicker">First launch</p>
-            <h2 id="install-title">Open Voca in three steps</h2>
-            <p>macOS asks you to approve Voca once after you download it. It takes about a minute.</p>
-          </div>
-          <ol class="install-steps">
-            <li>
-              <span class="install-number" aria-hidden="true">1</span>
-              <h3>Install and open</h3>
-              <p>Drag Voca into Applications and open it. When macOS says it couldn't verify Voca, click <strong>Done</strong>.</p>
-            </li>
-            <li class="install-key-step">
-              <span class="install-number" aria-hidden="true">2</span>
-              <h3>Click Open Anyway</h3>
-              <p>Go to <strong>System Settings → Privacy &amp; Security</strong>, scroll down to Security, and click <strong>Open Anyway</strong>.</p>
-            </li>
-            <li>
-              <span class="install-number" aria-hidden="true">3</span>
-              <h3>Confirm and set up</h3>
-              <p>Confirm with your Mac password. Voca opens and guides you through API keys, microphone, and Accessibility.</p>
-            </li>
+      <section class="setup" id="setup" data-say="Easy, right?">
+        <div class="wrap">
+          <h2>Ready in a few minutes</h2>
+          <ol class="steps">
+            <li class="live"><div class="pic drag" aria-hidden="true"><div class="win dmg"><div class="title"><span class="lights"><i></i><i></i><i></i></span><b>Voca</b></div><div class="body">
+              <div class="item app"><img src="assets/voca-icon.png" width="76" height="76" alt=""><span>Voca</span></div>
+              <svg class="arrow" viewBox="0 0 52 62"><path d="M2 20h20V2l28 29-28 29V42H2z"/></svg>
+              <div class="item apps"><svg class="folder" viewBox="0 0 100 80"><path d="M2 8a7 7 0 0 1 7-7h22c5 0 6 7 11 7h49a7 7 0 0 1 7 7v20H2z" fill="#97dcff"/><rect x="2" y="13" width="96" height="65" rx="6" fill="url(#folder)"/><g fill="none" stroke="#48a9df" stroke-width="6" stroke-linecap="round"><path d="M53.5 24L36 54M46.5 24L64 54M29 51H54M64 51h7M33 59l-1 2M66 58l1.5 3"/></g></svg><span>Applications</span></div>
+              <div class="carry"><img src="assets/voca-icon.png" width="76" height="76" alt=""><svg class="cursor" viewBox="0 0 24 24"><path d="M5 2v17.5l4.3-4 2.8 6.5 3-1.3-2.8-6.3H18.5z"/></svg></div>
+            </div></div></div><h3>1. Drag it in</h3><p>Open the download, drag Voca into Applications, and open it. When macOS says it couldn't verify Voca, click <b>Done</b>.</p></li>
+            <li class="live"><div class="pic allow" aria-hidden="true"><div class="win sys"><div class="side"><span class="lights"><i></i><i></i><i></i></span><span>General</span><span>Appearance</span><span>Notifications</span><span>Sound</span><span class="here">Privacy &amp; Security</span></div><div class="main"><b class="head">Privacy &amp; Security</b><b>Security</b>
+              <div class="card"><div>Allow applications from<em>App Store &amp; Known Developers</em></div><div class="blocked"><p>“Voca” was blocked to protect your Mac.</p><span class="btn">Open Anyway</span></div></div>
+            </div><svg class="cursor" viewBox="0 0 24 24"><path d="M5 2v17.5l4.3-4 2.8 6.5 3-1.3-2.8-6.3H18.5z"/></svg></div></div><h3>2. Click Open Anyway</h3><p>Go to <b>System Settings → Privacy &amp; Security</b>, scroll down, and click <b>Open Anyway</b>. You only do this once.</p></li>
+            <li class="live"><div class="pic key" aria-hidden="true"><span><i></i></span></div><h3>3. Add a free Groq key</h3><p>Groq turns your voice into text. Voca shows you where to get a key, and you paste it in.</p></li>
+            <li class="live"><div class="pic press" aria-hidden="true"><kbd class="mk fn"><b>fn</b><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5.5 5-5.5 13 0 18M12 3c5.5 5 5.5 13 0 18"/></svg></kbd><kbd class="mk ctl"><b><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></b><span>control</span></kbd></div><h3>4. Hold and talk</h3><p>Allow the microphone and Accessibility, then hold <b>Fn + Control</b>. You can pick a different shortcut.</p></li>
           </ol>
-
-          <div class="faq" role="group" aria-labelledby="faq-title">
-            <h3 id="faq-title">Common questions</h3>
-            <details>
-              <summary>Why does macOS show a warning?</summary>
-              <p>Voca is a free, open-source app that isn't notarized through Apple's paid developer program, so macOS can't check it automatically. You can <a href="https://github.com/krishadya/Voca">read the source code</a> before you open it.</p>
-            </details>
-            <details>
-              <summary>I don't see the Open Anyway button</summary>
-              <p>Try to open Voca first, then go back to Privacy &amp; Security. The button only stays there for about an hour after you try.</p>
-            </details>
-            <details>
-              <summary>Which download do I need?</summary>
-              <p>Choose Apple menu → About This Mac. If it shows an Apple chip such as M1, download the file ending in <strong>arm64.dmg</strong>. If it shows Intel, download the one ending in <strong>x64.dmg</strong>.</p>
-            </details>
-            <details>
-              <summary>macOS asks about "voca Safe Storage"</summary>
-              <p>That is where macOS keeps the password that protects your saved API keys. It can ask after an update. Enter your Mac password and click <strong>Always Allow</strong>. Voca finishes opening once you answer.</p>
-            </details>
-            <details>
-              <summary>Accessibility is on, but Voca says it isn't</summary>
-              <p>In System Settings → Privacy &amp; Security → Accessibility, select Voca, click <strong>−</strong>, then add it again from Applications. You may need to do this once when updating from v0.1.4 or earlier. On macOS 27.3 and later, look for System &amp; App Protection Override instead.</p>
-            </details>
-          </div>
         </div>
+      </section>
+
+      <section class="privacy" id="privacy" data-say="My lips are sealed">
+        <div class="wrap two">
+          <div>
+            <h2>Your words stay yours</h2>
+            <p>Voca has no accounts, no ads and no tracking. It only listens while you hold the shortcut, and the code is <a href="https://github.com/krishadya/Voca">open for anyone to read</a>.</p>
+          </div>
+          <dl>
+            <div><dt>Your voice and text</dt><dd>Sent to Groq to be turned into clean text. Voca doesn't save your recordings.</dd></div>
+            <div><dt>Selected text and app name</dt><dd>Sent only in Dev Prompt, to make the task clearer.</dd></div>
+            <div><dt>Recent dictations</dt><dd>The last three stay in memory and are gone when you quit.</dd></div>
+            <div><dt>Your keys</dt><dd>Encrypted on your Mac. If you add an optional Gemini key, Gemini gets your text only when Groq can't tidy it.</dd></div>
+            <div><dt>Updates</dt><dd>Voca asks GitHub once a day if there's a new version. It sends nothing about you.</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="questions" id="questions" data-say="Ask away">
+        <div class="wrap">
+          <h2>Questions</h2>
+          <details id="which"><summary>Which download do I need?</summary><p>Open the Apple menu and choose <b>About This Mac</b>. If it shows a chip such as M1 or M4, choose Apple Silicon. If it shows Intel, choose Intel.</p></details>
+          <details><summary>Why does macOS warn me about Voca?</summary><p>Voca is free, and it isn't part of Apple's paid developer program, so Apple hasn't checked it. That's why macOS asks you to approve it once. You can <a href="https://github.com/krishadya/Voca">read the code</a> first.</p></details>
+          <details><summary>I don't see Open Anyway</summary><p>Try to open Voca first, then go straight back to Privacy &amp; Security. The button only stays there for about an hour.</p></details>
+          <details><summary>Is it really free?</summary><p>Voca is free. Groq, the service that turns your voice into text, has a free plan with a daily limit. Groq sets that limit and can change it.</p></details>
+          <details><summary>macOS asks about “voca Safe Storage”</summary><p>That's where macOS keeps the password that protects your keys. It can ask after an update. Enter your Mac password and click <b>Always Allow</b>.</p></details>
+          <details><summary>Accessibility is on, but Voca says it isn't</summary><p>In System Settings, open Privacy &amp; Security, then Accessibility. Select Voca, click <b>−</b>, and add it again from Applications. On macOS 27.3 and later, look for System &amp; App Protection Override instead.</p></details>
+          <details><summary>My keyboard has no Fn key</summary><p>Choose F8 or your own shortcut during setup, or later in settings.</p></details>
+        </div>
+      </section>
+
+      <section class="last" data-say="Ready?">
+        <div class="encore live" aria-hidden="true"><span class="wave"><i></i><i></i><i></i><i></i><i></i><i></i></span><svg class="vo big follow"><use href="#vo"/><use class="eyes" href="#eyes"/><use class="smile" href="#smile"/></svg><span class="wave"><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+        <h2>Give your keyboard a break</h2>
       </section>
     </main>
 
-    <footer class="footer">
-      <div class="shell footer-grid">
-        <div class="footer-brand">
-          <a class="brand" href="#top"><img src="assets/voca-icon.png" width="34" height="34" alt=""><span>Voca</span></a>
-          <p>Voice to intent, instantly.</p>
+    <footer>
+      <div class="wrap foot">
+        <a class="brand" href="#top"><img src="assets/voca-icon.png" width="36" height="36" alt=""><span>Voca</span></a>
+        <nav aria-label="Footer"><a href="#video">Demo</a><a href="#setup">Setup</a><a href="#privacy">Privacy</a><a href="#questions">Questions</a></nav>
+      </div>
+      <div class="wrap foot under">
+        <p>© 2026 <a href="https://krish.copasite.in">Krish Adya</a></p>
+        <div class="social">
+          <a href="https://github.com/krishadya/Voca" aria-label="Voca on GitHub"><svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
+          <a href="https://www.linkedin.com/in/krish-adya-91a4822b3/" aria-label="Krish Adya on LinkedIn"><svg viewBox="0 0 16 16"><path d="M1.5 0h13A1.5 1.5 0 0 1 16 1.500v13a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 0 14.500v-13A1.500 1.500 0 0 1 1.500 0zM2.500 6.200v7.200h2.300V6.200zM3.650 2.500a1.350 1.350 0 1 0 0 2.700 1.350 1.350 0 0 0 0-2.700zM6.400 6.200v7.200h2.300V9.700c0-1 .4-1.700 1.300-1.700s1.200.7 1.200 1.700v3.700h2.300V9.200c0-2.100-1.100-3.200-2.700-3.200-1.100 0-1.800.6-2.100 1.100v-.9z" fill-rule="evenodd"/></svg></a>
         </div>
-        <nav class="footer-links" aria-label="Footer navigation">
-          <a href="https://github.com/krishadya/Voca">GitHub</a>
-          <a href="https://github.com/krishadya/Voca/releases/latest">Releases</a>
-          <a href="https://www.linkedin.com/in/krish-adya-91a4822b3/">LinkedIn</a>
-          <a href="https://krish.copasite.in">Krish Adya</a>
-        </nav>
-        <p class="footer-credit">Built by Krish Adya.</p>
       </div>
     </footer>
+
+    <dialog id="started" aria-labelledby="started-title">
+      <svg class="vo" aria-hidden="true"><use href="#vo"/><use href="#smile"/></svg>
+      <h2 id="started-title">Your download has started</h2>
+      <p>macOS will ask you to approve Voca the first time. Here's how:</p>
+      <ol>
+        <li>Drag Voca into Applications and open it. When macOS says it couldn't verify Voca, click <b>Done</b>.</li>
+        <li>Open <b>System Settings → Privacy &amp; Security</b>, scroll down, and click <b>Open Anyway</b>.</li>
+        <li>Enter your Mac password. Voca opens and helps you with the rest.</li>
+      </ol>
+      <form method="dialog"><button>Got it</button></form>
+    </dialog>
     <script src="script.js"></script>
   </body>
 </html>

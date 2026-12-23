@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Voca v0.2.0 mockups</title>
+<style>
+:root{color-scheme:dark;--bg:#0d0d0e;--el:#141416;--card:#19191c;--line:#2a2a2e;--ink:#f5f3ee;--mut:#a5a19a;--gold:#e8bc68;--hot:#f2ca7a;--ok:#76bd87;--bad:#e08a80;--spring:cubic-bezier(.3,1.35,.45,1)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,sans-serif;overflow-x:clip}
+section{max-width:1080px;margin:auto;padding:44px 20px}
+h1{font-size:34px;line-height:1.1;margin:0 0 8px;letter-spacing:-.02em}
+h2{font-size:26px;line-height:1.15;margin:0 0 6px;letter-spacing:-.02em}
+h3{font-size:17px;margin:0}
+p{margin:0;color:var(--mut);max-width:64ch}
+button{font:inherit;font-size:15px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:11px;min-height:44px;padding:0 16px;cursor:pointer;transition:background .15s,transform .15s}
+button:hover{background:#222226}button:active{transform:scale(.97)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button.on,button.go{background:var(--gold);border-color:var(--gold);color:#17130a;font-weight:600}
+button.go:hover{background:var(--hot)}button:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+
+/* mascot */
+.m{display:block;overflow:visible}
+.m *{transform-box:fill-box}
+.m .body,.m .eyes,.m .face{transform-origin:50% 100%}
+.m .eye{transform-origin:50% 50%}
+.m .happy,.m .worry,.m .shut{display:none}
+.m .eyes{animation:blink 4.6s infinite}
+[data-mood=idle] .body{animation:breathe 3.4s ease-in-out infinite}
+[data-mood=listen] .body{transform:scale(calc(1 + var(--lv,0)*.09),calc(1 + var(--lv,0)*.14))}
+[data-mood=listen] .eye{transform:scale(1.18)}
+[data-mood=think] .face{animation:look 1.5s ease-in-out infinite}
+[data-mood=think] .body{animation:sway 1.5s ease-in-out infinite}
+[data-mood=happy] .eyes,[data-mood=error] .eyes,[data-mood=sleep] .eyes{display:none}
+[data-mood=happy] .happy,[data-mood=error] .worry,[data-mood=sleep] .shut{display:block}
+[data-mood=happy] .all{animation:hop .62s var(--spring) 1}
+[data-mood=happy] .all{transform-origin:50% 100%}
+[data-mood=error] .all{animation:shake .4s 1}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+@keyframes breathe{50%{transform:scaleY(1.03)}}
+@keyframes look{0%,100%{transform:translateX(-3px)}50%{transform:translateX(3px)}}
+@keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes hop{35%{transform:translateY(-14px) scale(.96,1.06)}75%{transform:scale(1.06,.93)}}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.moods{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:12px;margin-top:22px}
+.moods div{background:var(--el);border-radius:20px;padding:22px 10px 14px;text-align:center;font-size:14px;color:var(--mut)}
+.moods .m{height:104px;margin:0 auto 12px}
+
+/* mac */
+.mac{position:relative;height:600px;margin-top:20px;border-radius:22px;overflow:hidden;border:7px solid #000;background:radial-gradient(circle at 20% 110%,#8a5a2c 0,transparent 55%),radial-gradient(circle at 90% 0,#24405a 0,transparent 60%),#151b26}
+.bar{height:37px;display:flex;justify-content:space-between;align-items:center;padding:0 14px;font-size:13px;background:#0003}
+.bar b{margin-right:14px}
+.doc{position:absolute;left:50%;top:210px;width:min(520px,88%);height:260px;transform:translateX(-50%);background:#f7f5f1;color:#222;border-radius:12px;padding:16px 20px;font-size:16px;box-shadow:0 20px 50px #0006}
+.doc small{display:block;color:#77736c;font-size:13px;margin-bottom:10px}
+.caret{display:inline-block;width:2px;height:1.1em;background:#b98a35;vertical-align:-.2em;animation:car 1s steps(2) infinite}
+@keyframes car{50%{opacity:0}}
+.notch{position:absolute;top:0;left:50%;width:208px;height:37px;transform:translateX(-50%);background:#000;border-radius:0 0 13px 13px;overflow:hidden;transition:width .42s var(--spring),height .42s var(--spring),border-radius .3s;z-index:2}
+.flat .notch{top:7px;border-radius:19px;width:52px;height:34px;box-shadow:0 0 0 1px #ffffff1c}
+.notch[data-s=listen],.notch[data-s=think]{width:348px;height:44px;border-radius:0 0 20px 20px}
+.notch[data-s=happy]{width:348px;height:44px;border-radius:0 0 20px 20px}
+.notch[data-s=error]{width:372px;height:104px;border-radius:0 0 26px 26px}
+.notch[data-s=hover]{width:396px;height:286px;border-radius:0 0 30px 30px}
+.flat .notch:not([data-s=idle]){border-radius:24px}
+.flat .notch[data-s=listen],.flat .notch[data-s=think],.flat .notch[data-s=happy]{width:210px}
+.top{position:absolute;inset:0 0 auto;height:44px;padding:0 14px;display:flex;justify-content:space-between;align-items:center;opacity:0;transition:opacity .2s}
+.notch:not([data-s=idle]) .top{opacity:1;transition-delay:.12s}
+.flat .notch .top{opacity:1}.flat .notch[data-s=idle] .top{height:34px;padding:0 15px}
+.flat .notch[data-s=idle] .right{display:none}
+.top .m{height:32px}.flat .notch[data-s=idle] .m{height:26px}
+.right{display:flex;align-items:center;gap:3px;height:28px;font-size:13px;color:var(--gold)}
+.right i{width:3px;height:4px;border-radius:3px;background:var(--gold)}
+.dots{display:flex;gap:5px}.dots i{width:6px;height:6px;border-radius:50%;animation:dot 1s infinite}
+.dots i:nth-child(2){animation-delay:.14s}.dots i:nth-child(3){animation-delay:.28s}
+@keyframes dot{0%,60%,100%{opacity:.25;transform:none}30%{opacity:1;transform:translateY(-4px)}}
+.tick{width:20px;height:20px}.tick path{stroke-dasharray:24;stroke-dashoffset:24;animation:draw .35s .12s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.more{position:absolute;inset:46px 0 auto;padding:4px 18px;opacity:0;pointer-events:none;transition:opacity .18s;font-size:14px;width:396px;left:50%;margin-left:-198px}
+.notch[data-s=error] .err,.notch[data-s=hover] .pan{opacity:1;pointer-events:auto;transition-delay:.18s}
+.err{width:372px;margin-left:-186px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+.more button{min-height:34px;font-size:13px;padding:0 12px;border-radius:9px}
+.more button{flex:none}.seg{display:flex;background:#1c1c1f;border-radius:11px;padding:3px}
+.more .seg button{flex:1;border:0;background:none}.seg button.on{background:var(--gold)}
+.rec{margin:12px 0 0;padding:0;list-style:none}.rec li{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:3px 0}
+.rec span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#d8d5ce}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;color:var(--mut);font-size:13px}
+@media(max-width:480px){.mac{border-width:4px}.bar span:last-child,.bar em{display:none}.notch[data-s=hover]{width:340px}.pan{width:340px;margin-left:-170px}.notch[data-s=error]{width:340px}.err{width:340px;margin-left:-170px}}
+
+.hot{position:absolute;top:0;left:50%;width:230px;height:16px;transform:translateX(-50%);z-index:1}
+.flat .notch[data-s=idle]{top:6px;width:74px;height:12px;border-radius:8px}.flat .notch[data-s=idle] .top{opacity:0}
+.flat .notch{transition:width .42s var(--spring),height .42s var(--spring),top .35s var(--spring),opacity .2s}
+.more .plain{background:none;border-color:transparent;color:var(--mut)}
+
+/* settings */
+.set{position:absolute;top:58px;left:50%;width:min(780px,94%);height:510px;margin-left:calc(min(780px,94%)/-2);background:#131315;border:1px solid #333338;border-radius:20px;z-index:1;display:grid;grid-template-columns:190px minmax(0,1fr);overflow:hidden;box-shadow:0 30px 80px #000a;transform-origin:50% -40px;transform:scale(.24,.05);opacity:0;visibility:hidden;transition:transform .46s var(--spring),opacity .18s,visibility 0s .4s}
+.set.open{transform:none;opacity:1;visibility:visible;transition:transform .46s var(--spring),opacity .16s}
+.side{background:#0f0f10;padding:14px 10px;display:flex;flex-direction:column;gap:4px;border-right:1px solid var(--line)}
+.side .who{display:flex;align-items:center;gap:10px;padding:4px 8px 12px;font-weight:650}.who .m{height:34px}
+.side button{text-align:left;background:none;border-color:transparent;color:var(--mut);min-height:40px}
+.side button.on{background:var(--card);color:var(--ink);font-weight:600}
+.side .stat{margin-top:auto;font-size:13px;color:var(--mut);padding:8px}.stat b{display:block;color:var(--ok);font-weight:600}.stat.bad b{color:var(--bad)}
+.page{padding:20px 22px;overflow:auto}
+.page h2{font-size:23px;margin-bottom:12px}
+.ln{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.ln:first-of-type{border-top:0}.ln>label,.ln>span:first-child{flex:1}.ln small{display:block;color:var(--mut);font-size:14px}
+.ln button,.warn button{min-height:38px;flex:none}
+kbd{font:600 14px/1 inherit;font-family:inherit;background:#26262a;border:1px solid #3b3b41;border-bottom-width:3px;border-radius:8px;padding:8px 10px}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 14px}
+.modes button{text-align:left;padding:12px;height:auto;display:flex;flex-direction:column;gap:4px;font-weight:400}
+.modes button.on{background:#2a2415;color:var(--ink)}.modes small{color:var(--mut);font-size:13px;line-height:1.4}.modes b{color:inherit}.modes button.on b{color:var(--gold)}
+.warn{display:flex;gap:12px;align-items:center;justify-content:space-between;background:#2c1c1a;border-radius:13px;padding:12px 14px;margin-bottom:12px}.warn small{display:block;color:#d9b3ad;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.chips button{min-height:38px}
+.page input[type=text]{flex:1;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:11px;min-height:44px;padding:0 14px;width:100%}
+.off .sub{opacity:.38;pointer-events:none}
+.tones{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:20px}
+.tones div{background:var(--el);border:2px solid transparent;border-radius:20px;padding:18px}.tones div.on{border-color:var(--gold)}
+.tones p{font-size:15px;margin:4px 0 14px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px;margin-top:20px}
+.two ul{margin:8px 0 0;padding-left:20px;color:var(--mut)}.two li{margin:6px 0}
+.final{display:flex;flex-wrap:wrap;gap:28px;align-items:center;margin-top:22px;background:var(--el);border-radius:24px;padding:28px}
+.final svg{flex:none}
+@media(max-width:640px){.mac{height:680px}.set{height:600px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.side{flex-direction:row;padding:8px;overflow-x:auto;border:0;border-bottom:1px solid var(--line)}.side .who,.side .stat{display:none}.side button{flex:none;padding:0 12px}.modes{grid-template-columns:minmax(0,1fr)}#page .ln:has(kbd){flex-wrap:wrap}#page .ln:has(kbd)>span:first-child{flex:1 0 100%}}
+
+/* sound */
+input[type=checkbox]{appearance:none;flex:none;width:46px;height:28px;border-radius:20px;background:#39393f;margin:0;position:relative;cursor:pointer;transition:background .2s}
+input[type=checkbox]::after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;top:3px;left:3px;transition:transform .25s var(--spring)}
+input[type=checkbox]:checked{background:var(--gold)}input[type=checkbox]:checked::after{transform:translateX(18px)}
+input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+input[type=range]{accent-color:var(--gold);width:min(180px,40vw)}
+
+/* onboarding */
+.win{background:var(--el);border:1px solid var(--line);border-radius:18px;margin-top:20px;overflow:hidden;box-shadow:0 30px 70px #0008}
+.tl{display:flex;gap:8px;padding:14px}.tl i{width:12px;height:12px;border-radius:50%;background:#3a3a3f}
+.stage{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:center;min-height:390px;padding:10px 44px 24px}
+.hero{display:grid;place-items:center;position:relative;height:300px}
+.hero .m{height:210px;z-index:1}
+.ring{position:absolute;left:50%;top:50%;width:210px;height:210px;margin:-105px;border-radius:50%;border:2px solid var(--gold);opacity:0;animation:ring 2.8s ease-out infinite}
+.ring:nth-child(2){animation-delay:.9s}.ring:nth-child(3){animation-delay:1.8s}
+@keyframes ring{0%{opacity:.4;transform:scale(.6)}100%{opacity:0;transform:scale(1.4)}}
+.pane>*{animation:up .5s var(--spring) both}.pane>*:nth-child(2){animation-delay:.07s}.pane>*:nth-child(3){animation-delay:.14s}.pane>*:nth-child(4){animation-delay:.21s}
+@keyframes up{from{opacity:0;transform:translateY(16px)}}
+.pane h2{font-size:32px}
+.item{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--card);border-radius:14px;padding:12px 14px;margin-top:12px}
+.item small{display:block;color:var(--mut);font-size:14px}.item.ok{box-shadow:inset 0 0 0 1px #76bd8766}.item.ok button{background:none;border-color:transparent;color:var(--ok);pointer-events:none}
+.type{background:var(--card);border-radius:14px;padding:14px 16px;margin-top:18px;min-height:92px;font-size:17px}
+.type s{color:#77736c;text-decoration:none}
+.nav{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-top:1px solid var(--line)}
+.pips{display:flex;gap:7px}.pips i{width:8px;height:8px;border-radius:8px;background:#3a3a3f;transition:width .35s var(--spring),background .2s}.pips i.on{width:28px;background:var(--gold)}
+#hold{min-height:64px;width:100%;font-size:17px;margin-top:18px;touch-action:none;user-select:none}
+@media(max-width:680px){.stage{grid-template-columns:minmax(0,1fr);padding:0 20px 22px;gap:6px}.hero{height:190px}.hero .m{height:140px}.ring{width:140px;height:140px;margin:-70px}.pane h2{font-size:26px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.tick path{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+
+<section>
+  <h1>Meet Vo, the new face of Voca</h1>
+  <p>A small microphone sitting in a V-shaped stand. Vo shows up when you talk or hover the notch, and stays hidden the rest of the time.</p>
+  <div class="moods" id="moods"></div>
+</section>
+
+<section>
+  <h2>Voca in the notch</h2>
+  <p>At rest it looks like a normal Mac. Move your mouse to the notch to open the panel, then press Settings.</p>
+  <div class="mac" id="mac">
+    <div class="bar"><span><b>Notes</b><em style="font-style:normal">File &nbsp; Edit &nbsp; View</em></span><span>Wed 23 Dec &nbsp;9:41</span></div>
+    <div class="hot" id="hot"></div>
+    <div class="notch" id="notch" data-s="idle" data-mood="idle">
+      <div class="top"><span id="nm"></span><span class="right" id="right"></span></div>
+      <div class="more err"><span><b>Cleanup didn't work</b><br><span style="color:var(--mut)">Your original words were pasted.</span></span><button id="retry">Try again</button></div>
+      <div class="more pan">
+        <div class="seg" id="seg"><button>Raw</button><button class="on">Clean</button><button>Dev Prompt</button></div>
+        <ul class="rec" id="rec"></ul>
+        <div class="foot"><button class="plain" id="quit">Quit Voca</button><button id="gear">Settings</button></div>
+      </div>
+    </div>
+    <div class="set" id="set" aria-label="Voca settings"><nav class="side" id="side"></nav><div class="page" id="page"></div></div>
+    <div class="doc"><small>Sample note</small><span id="typed"></span><span class="caret"></span></div>
+  </div>
+  <div class="row" id="states"></div>
+  <div class="row" style="margin-top:8px"><button id="flat" aria-pressed="false">Show a Mac without a notch</button><button id="prob" aria-pressed="false">Show a permission problem</button></div>
+</section>
+
+<section>
+  <h2>What changed in settings</h2>
+  <div class="two"><div><h3>Clearer</h3><ul><li>Modes show an example of what you get</li><li>Developer Vocabulary is now called Words</li><li>Providers is now called Keys, and Gemini is marked optional</li><li>Permissions only appear when something needs fixing</li></ul></div>
+  <div><h3>Suggested removals</h3><ul><li>Overlay style, because the notch replaces it</li><li>The Start Listening button, because you use the shortcut</li><li>The Stats page. Your totals move to one line under the status</li><li>The About page. The version sits in the corner</li><li>Separate sound settings. One switch covers them all</li></ul></div></div>
+</section>
+
+<section>
+  <h2>Pick a new done sound</h2>
+  <p>It plays when your text is pasted. Your pick is also used in the notch demo above.</p>
+  <div class="tones" id="tones"></div>
+</section>
+
+<section>
+  <h2>Your logo</h2>
+  <p>Vo in the V stand, shown at the sizes you'll see in the Dock, Finder and menus.</p>
+  <div class="final" id="final"></div>
+</section>
+
+<section>
+  <h2>Onboarding in four steps</h2>
+  <p>Click through it. The last step has a button you hold down, like the real shortcut.</p>
+  <div class="win">
+    <div class="tl"><i></i><i></i><i></i></div>
+    <div class="stage"><div class="hero" id="hero" data-mood="happy"></div><div class="pane" id="pane"></div></div>
+    <div class="nav"><button id="back">Back</button><span class="pips" id="pips"><i></i><i></i><i></i><i></i></span><button class="go" id="next">Continue</button></div>
+  </div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let uid=0;
+const defs=g=>`<defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe0a0"/><stop offset=".5" stop-color="#e8bc68"/><stop offset="1" stop-color="#c08a36"/></linearGradient></defs>`;
+// Vo: microphone body, dark visor face, V-shaped stand.
+const vo=()=>{const g='g'+(++uid);return `<svg class="m" viewBox="10 4 80 112" aria-hidden="true">${defs(g)}<g class="all">
+<path d="M19 50 L50 99 L81 50" fill="none" stroke="url(#${g})" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M50 99V109M35 111H65" fill="none" stroke="#c9943f" stroke-width="7" stroke-linecap="round"/>
+<g class="body"><rect x="28" y="8" width="44" height="68" rx="22" fill="url(#${g})"/>
+<path d="M41 17.5H59M38 24.5H62" stroke="#a87527" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M38 66.5H62" stroke="#a87527" stroke-width="2.6" stroke-linecap="round"/>
+<rect x="32" y="31" width="36" height="28" rx="13" fill="#151416"/>
+<g class="face" fill="#fff3d6"><g class="eyes"><rect class="eye" x="39.5" y="39" width="6.4" height="11" rx="3.2"/><rect class="eye" x="54.1" y="39" width="6.4" height="11" rx="3.2"/></g>
+<path class="happy" d="M38 47q4.500-7 9 0M53 47q4.500-7 9 0" fill="none" stroke="#fff3d6" stroke-width="3.4" stroke-linecap="round"/>
+<g class="worry"><path d="M38 42.500l7-3.500M62 42.500l-7-3.500" stroke="#fff3d6" stroke-width="2.800" stroke-linecap="round"/><circle cx="43" cy="48" r="2.800"/><circle cx="57" cy="48" r="2.800"/></g>
+<path class="shut" d="M38 45q4.500 4 9 0M53 45q4.500 4 9 0" fill="none" stroke="#fff3d6" stroke-width="3" stroke-linecap="round"/></g></g></g></svg>`};
+
+$('moods').innerHTML=[['idle','Ready'],['listen','Listening'],['think','Transcribing'],['happy','Done'],['error','Something went wrong']].map(([m,t])=>`<div data-mood="${m}">${vo()}${t}</div>`).join('');
+
+// sounds: short synthesized tones, only ever after a click
+let ac;const S={all:true,open:true,start:true,stop:true,think:true,done:true,error:true},V={v:.5};
+const tone=(f,t,d,g=.2,type='sine',to=f)=>{const o=ac.createOscillator(),a=ac.createGain(),s=ac.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);o.frequency.exponentialRampToValueAtTime(to,s+d);a.gain.setValueAtTime(.0001,s);a.gain.exponentialRampToValueAtTime(Math.max(.0002,g*V.v),s+.012);a.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(a).connect(ac.destination);o.start(s);o.stop(s+d+.02)};
+const play=n=>{if(!S.all||!S[n])return;ac??=new AudioContext();ac.resume();({start(){tone(520,0,.13,.35);tone(780,.075,.2,.35)},open(){tone(300,0,.11,.22,'sine',560)},stop(){tone(700,0,.13,.3,'sine',470)},think(){[0,.22,.44].forEach((t,i)=>tone([620,740,880][i],t,.1,.13,'triangle'))},done(){D[pick][2]()},error(){tone(330,0,.18,.35,'triangle');tone(247,.15,.3,.35,'triangle')}})[n]()};
+const D=[
+['Bubble','A quick, light pop',()=>{tone(380,0,.09,.5,'sine',1150);tone(1500,.075,.07,.16)}],
+['Glass','A clear bell that fades out',()=>[[1175,.34],[2350,.13],[3520,.05]].forEach(([f,g])=>tone(f,0,.9,g))],
+['Wood tap','Two warm marimba notes',()=>[[523,0],[784,.11]].forEach(([f,t])=>{tone(f,t,.24,.5);tone(f*4,t,.05,.14)})],
+['Sunrise','A soft chord that opens up',()=>[392,494,587,784].forEach((f,i)=>tone(f,i*.045,.65,.17,'triangle'))]];
+let pick=0;
+const rows=[['start','Start listening','Before recording begins, so the mic never hears it'],['stop','Stop listening','When you let go of the keys'],['think','Transcribing','Three quiet notes, repeated while you wait'],['done','Done','When the text is pasted'],['error','Errors','When something needs your attention']];
+const tones=()=>$('tones').innerHTML=D.map(([t,d],i)=>`<div class="${i===pick?'on':''}"><h3>${t}</h3><p>${d}</p><button data-t="${i}">${i===pick?'Play again':'Play and pick'}</button></div>`).join('');
+tones();$('tones').onclick=e=>{const t=e.target.dataset.t;if(t==null)return;pick=+t;tones();const a=[S.all,S.done];S.all=S.done=true;play('done');[S.all,S.done]=a};
+
+// settings
+let cur='dictation',bad=false,mode=1;const T={paste:true,login:true},words=['Supabase','useEffect','FastAPI','Voca'];
+const sw=(id,on,l)=>`<input type="checkbox" id="${id}" ${on?'checked':''} ${l?`aria-label="${l}"`:''}>`;
+const M=[['Raw','Exactly what you said','um add a a button to export'],['Clean','Tidied up, same meaning','Add a button to export.'],['Dev Prompt','A clear task for a coding agent','Add an export button. Keep the current style.']];
+const Q={
+dictation:()=>`<h2>Dictation</h2><div class="ln"><span>Hold to talk<small>Let go when you're finished</small></span><kbd>Fn</kbd><kbd>Control</kbd><button data-a="key">Change</button></div>
+<div class="ln" style="padding-bottom:0"><span>What Voca writes</span></div><div class="modes">${M.map(([t,d,x],i)=>`<button data-m="${i}" class="${i===mode?'on':''}"><b>${t}</b><small>${d}</small><small>“${x}”</small></button>`).join('')}</div>
+<div class="ln"><label for="t-paste">Paste for me<small>Turn off to copy the text instead</small></label>${sw('t-paste',T.paste)}</div><div class="ln"><label for="t-login">Open Voca when I log in</label>${sw('t-login',T.login)}</div><div class="ln"><label for="s-all">Play sounds</label>${sw('s-all',S.all)}</div>`,
+words:()=>`<h2>Words</h2><p>Add names and terms Voca should always spell right.</p><form class="ln" id="wf"><input type="text" id="w" maxlength="64" placeholder="Add a word, like Supabase" aria-label="Add a word"><button class="go">Add</button></form><div class="chips">${words.map((w,i)=>`<button data-w="${i}" aria-label="Remove ${w.replace(/[&<>"]/g,'')}">${w.replace(/&/g,'&amp;').replace(/</g,'&lt;')} &nbsp;×</button>`).join('')}</div>`,
+keys:()=>`<h2>Keys</h2><p>Saved securely on this Mac and only sent to the service they belong to.</p><div class="ln"><span>Groq<small>Turns your voice into text</small></span><span style="color:var(--ok)">Connected</span><button data-a="key">Change</button></div><div class="ln"><span>Gemini (optional)<small>Powers Clean and Dev Prompt</small></span><span style="color:var(--ok)">Connected</span><button data-a="key">Change</button></div>`};
+const page=()=>{$('side').innerHTML=`<span class="who" data-mood="${bad?'error':'idle'}">${vo()}Voca</span>`+[['dictation','Dictation'],['words','Words'],['keys','Keys']].map(([k,t])=>`<button data-n="${k}" class="${k===cur?'on':''}">${t}</button>`).join('')+`<span class="stat ${bad?'bad':''}"><b>${bad?'Needs your attention':'Everything works'}</b>287 dictations, 1,890 words<br>Version 0.2.0, up to date</span>`;
+$('page').innerHTML=(bad?'<div class="warn"><span>Voca can\'t paste for you yet<small>Turn on Accessibility in System Settings.</small></span><button class="go" data-a="fix">Fix it</button></div>':'')+Q[cur]()};
+page();
+const openSet=()=>{run++;set('idle');$('set').classList.add('open')},closeSet=()=>$('set').classList.remove('open');
+$('side').onclick=e=>{if(e.target.dataset.n){cur=e.target.dataset.n;page();$('page').scrollTop=0}};
+$('page').onclick=e=>{const d=e.target.closest('button')?.dataset;if(!d)return;if(d.m){mode=+d.m;page();segs()}else if(d.p)play(d.p);else if(d.w){words.splice(d.w,1);page()}else if(d.a==='fix')$('prob').click();else if(d.a){e.target.textContent='Press new keys';if(cur==='keys')e.target.textContent='Paste new key';setTimeout(()=>page(),1400)}};
+$('page').onsubmit=e=>{e.preventDefault();const w=$('w').value.trim();if(w){words.unshift(w);page();$('w').focus()}};
+$('page').onchange=e=>{const [a,k]=e.target.id.split('-');if(a==='t')T[k]=e.target.checked;if(a==='s'&&k!=='vol'){S[k]=e.target.checked;if(k==='all'){page();$('s-all').focus()}}};
+$('page').oninput=e=>{if(e.target.id==='s-vol')V.v=e.target.value/100};
+$('prob').onclick=()=>{bad=!bad;$('prob').setAttribute('aria-pressed',bad);$('prob').textContent=bad?'Fix the permission problem':'Show a permission problem';page();if(bad)openSet()};
+
+// notch
+const notch=$('notch'),right=$('right');$('nm').innerHTML=vo();
+const out={idle:'',hover:'<span>Fn + Control to talk</span>',listen:'<i></i>'.repeat(9),think:'<span class="dots"><i></i><i></i><i></i></span>',happy:'<svg class="tick" viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="#76bd87" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>',error:''};
+const set=s=>{notch.dataset.s=s;notch.dataset.mood=s==='hover'?'idle':s;right.innerHTML=out[s];document.querySelectorAll('#states [data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===s))};
+const SAID="Let's move the design review to Friday at 2, and I'll send the notes tonight.";
+let run=0;const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const cue={hover:'open',listen:'start',think:'think',happy:'done',error:'error'};
+const demo=async()=>{closeSet();const id=++run,ok=()=>id===run;$('typed').textContent='';play('start');set('listen');await wait(2700);if(!ok())return;play('stop');set('think');await wait(260);if(ok())play('think');await wait(950);if(!ok())return;set('happy');play('done');$('typed').textContent=SAID;await wait(1500);if(ok())set('idle')};
+$('states').innerHTML='<button class="go" id="play">Play a dictation</button>'+[['idle','Resting, looks normal'],['hover','Hover panel'],['listen','Listening'],['think','Transcribing'],['happy','Done'],['error','Error']].map(([s,t])=>`<button data-s="${s}">${t}</button>`).join('')+'<button id="sopen">Settings</button>';
+$('states').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='sopen')return openSet();closeSet();if(b.id==='play')return demo();run++;set(b.dataset.s);if(cue[b.dataset.s])play(cue[b.dataset.s])};
+$('hot').onmouseenter=notch.onmouseenter=()=>{if(notch.dataset.s==='idle'){run++;set('hover');if(ac)play('open')}};notch.onmouseleave=()=>{if(notch.dataset.s==='hover')set('idle')};
+const segs=()=>[...$('seg').children].forEach((b,i)=>b.classList.toggle('on',i===mode));
+$('seg').onclick=e=>{if(e.target.tagName!=='BUTTON')return;mode=[...$('seg').children].indexOf(e.target);segs();page()};
+$('rec').innerHTML=[SAID,'Add a loading state to the export button.','Thanks, that works for me.'].map(t=>`<li><span>${t}</span><button data-c>Copy</button></li>`).join('');
+$('rec').onclick=e=>{if('c'in e.target.dataset){e.target.textContent='Copied';setTimeout(()=>e.target.textContent='Copy',1200)}};
+$('gear').onclick=openSet;$('quit').onclick=()=>{$('quit').textContent='Quits the app';setTimeout(()=>$('quit').textContent='Quit Voca',1200)};
+$('mac').onclick=e=>{if(!e.composedPath().some(n=>['set','notch','hot'].includes(n.id)))closeSet()};addEventListener('keydown',e=>{if(e.key==='Escape')closeSet()});
+$('retry').onclick=()=>{run++;set('think');const id=run;setTimeout(()=>{if(id===run){set('happy');play('done')}},1000)};
+$('flat').onclick=()=>{const f=$('mac').classList.toggle('flat');$('flat').setAttribute('aria-pressed',f);$('flat').textContent=f?'Show a Mac with a notch':'Show a Mac without a notch'};
+set('idle');
+
+// shared fake voice level
+let lv=0;const tick=t=>{lv=.5+.5*Math.sin(t/170)*Math.sin(t/410+1);document.querySelectorAll('[data-mood=listen]').forEach(n=>n.style.setProperty('--lv',lv.toFixed(2)));if(notch.dataset.s==='listen')[...right.children].forEach((b,i)=>b.style.height=4+20*Math.abs(Math.sin(t/140+i*.9)*Math.sin(t/330+i*.35))+'px');requestAnimationFrame(tick)};
+if(calm){[...document.querySelectorAll('.right i')].forEach(b=>b.style.height='14px')}else requestAnimationFrame(tick);
+
+// logos
+const sq=(g,inner)=>`<svg viewBox="0 0 100 100" aria-hidden="true">${defs(g)}<rect x="1" y="1" width="98" height="98" rx="23" fill="#121214"/><rect x="1.600" y="1.600" width="96.800" height="96.800" rx="22.400" fill="none" stroke="#fff" stroke-opacity=".13" stroke-width="1.200"/>${inner}</svg>`;
+const L=[
+['Vo as the logo','The friendliest. The same V stand with the mascot\'s face, so app and character match.',g=>sq(g,`<path d="M18 42L50 85L82 42" fill="none" stroke="url(#${g})" stroke-width="9.500" stroke-linecap="round" stroke-linejoin="round"/><rect x="31" y="13" width="38" height="56" rx="19" fill="url(#${g})"/><rect x="35" y="29" width="30" height="24" rx="11.500" fill="#121214"/><rect x="41" y="35" width="6" height="11" rx="3" fill="#fff3d6"/><rect x="53" y="35" width="6" height="11" rx="3" fill="#fff3d6"/>`)]];
+const mini=(f,n)=>f('l'+(++uid)).replace('<svg ',`<svg width="${n}" height="${n}" `);
+$('final').innerHTML=[148,64,32,18].map(n=>mini(L[0][2],n)).join('');
+
+// onboarding
+let step=0,ty=0;const done={};
+$('hero').innerHTML='<span class="ring"></span><span class="ring"></span><span class="ring"></span>'+vo();
+const item=(k,t,d,b,opt)=>`<div class="item ${done[k]?'ok':''}"><span>${t}<small>${d}</small></span><button data-k="${k}">${done[k]?'✓ Ready':b}</button></div>`;
+const P=[
+()=>`<h2>Say it. Voca types it.</h2><p>Hold two keys, talk normally, and clean text appears wherever you're typing.</p><div class="type" id="ty"></div>`,
+()=>`<h2>Connect your voice</h2><p>Groq turns speech into text. Add Gemini now or later if you want Voca to clean it up.</p>${item('groq','Groq key','Needed to start','Add key')}${item('gem','Gemini key','Optional, for Clean and Dev Prompt','Add key')}`,
+()=>`<h2>Two quick permissions</h2><p>Voca only listens while you hold the shortcut.</p>${item('mic','Microphone','So Voca can hear you','Allow')}${item('acc','Accessibility','So Voca can paste for you','Allow')}`,
+()=>`<h2>${done.try?"You're ready to talk":'Try it now'}</h2><p>${done.try?'Vo lives in your notch. Hover there any time to change modes or open settings.':'Hold the button and say “Voca is working.”'}</p>${done.try?'<div class="type">Voca is working.</div>':'<button id="hold">Hold to talk</button>'}`];
+const need=()=>step===1?done.groq:step===2?done.mic&&done.acc:step===3?done.try:true;
+const mood=m=>$('hero').dataset.mood=m;
+const typeLoop=async()=>{const id=++ty,a='um so can we uh move the the meeting to Friday',b='Can we move the meeting to Friday?';while(id===ty&&step===0){for(const [txt,tag,m] of [[a,'s','listen'],[b,'span','happy']]){mood(m);for(let i=1;i<=txt.length;i+=2){const e=$('ty');if(id!==ty||!e)return;e.innerHTML=`<${tag}>${txt.slice(0,i+1)}</${tag}>`;await wait(calm?0:44)}await wait(1500);if(calm&&tag==='span')return}}};
+const draw=()=>{$('pane').innerHTML=P[step]();[...$('pips').children].forEach((p,i)=>p.classList.toggle('on',i===step));$('back').disabled=!step;$('next').disabled=!need();$('next').textContent=step===3?'Start using Voca':step?'Continue':'Get started';ty++;if(step===0)typeLoop();else mood(need()?'happy':'idle');
+const h=$('hold');if(h){let t0;const up=()=>{if(!t0)return;const long=performance.now()-t0>350;t0=0;play('stop');h.classList.remove('on');if(!long){mood('idle');h.textContent='Hold a little longer';return}mood('think');h.textContent='Transcribing…';setTimeout(()=>{if(step!==3)return;done.try=1;play('done');draw()},1000)};const dn=()=>{if(t0)return;t0=performance.now();play('start');mood('listen');h.classList.add('on');h.textContent='Listening… let go to finish'};h.onpointerdown=e=>{h.setPointerCapture(e.pointerId);dn()};h.onpointerup=h.onpointercancel=up;h.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();dn()}};h.onkeyup=up}};
+$('pane').onclick=e=>{const k=e.target.dataset.k;if(k&&!done[k]){done[k]=1;play('done');draw()}};
+$('next').onclick=()=>{if(step<3)step++;else{step=0;for(const k in done)delete done[k]}draw()};
+$('back').onclick=()=>{if(step){step--;draw()}};
+draw();
+}
+</script>
+</body>
+</html>

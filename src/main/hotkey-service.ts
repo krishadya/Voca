@@ -318,7 +318,7 @@ export class HotkeyService {
     if (!this.usingNativeHook && !this.registerToggleFallback()) {
       return {
         success: false,
-        message: `${formatHotkey(this.shortcut)} is unavailable; use the menu-bar control.`
+        message: `${formatHotkey(this.shortcut)} is unavailable. Choose another shortcut in Settings.`
       }
     }
 
@@ -468,7 +468,7 @@ export class HotkeyService {
       mode: 'toggle',
       message: registered
         ? `${display} toggles listening (enable Accessibility access for hold-to-talk)`
-        : `${display} is unavailable; use the menu-bar control`
+        : `${display} is unavailable. Choose another shortcut in Settings`
     }
   }
 
