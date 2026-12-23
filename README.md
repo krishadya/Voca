@@ -34,7 +34,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/voca-social.png" width="960" alt="Say it. Voca types it.">
+  <img src="docs/assets/voca-demo.png" width="960" alt="Voca on a MacBook, turning a rambling sentence into: Can we move the meeting to Friday?">
 </p>
 
 ## Demo
@@ -64,6 +64,31 @@ See Voca go from **speech → transcription → developer intent → automatic i
 | **Raw** | Returns the Groq transcript unchanged, with no cleanup step. |
 | **Clean** | Removes filler and repetition while correcting punctuation, capitalization, and obvious grammar without changing meaning. If you correct yourself, only the final version stays. |
 | **Dev Prompt** | Turns spoken developer intent into a concise coding-agent prompt using active-app and selected-text context when relevant. |
+
+## A closer look
+
+### It lives in the notch
+
+Rest your mouse on the notch to switch modes, copy your last three dictations, or open settings.
+
+<p align="center">
+  <img src="docs/assets/voca-notch.png" width="920" alt="The Voca panel open under the notch, with modes, recent dictations and settings">
+</p>
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/assets/voca-settings.png" width="100%" alt="Voca settings, showing the shortcut, writing modes and switches">
+      <br>
+      <sub><strong>Simple settings</strong><br>Pick your shortcut and what Voca writes.</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/assets/voca-words.png" width="100%" alt="Voca's word list with names such as Supabase and Next.js">
+      <br>
+      <sub><strong>Your words</strong><br>Names and terms Voca always spells right.</sub>
+    </td>
+  </tr>
+</table>
 
 ## How it works
 
